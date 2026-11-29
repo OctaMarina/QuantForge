@@ -89,10 +89,13 @@ def window_key(name: str, w0: pd.Timestamp) -> str:
 
 def fit_window(g: pd.DataFrame, w0: pd.Timestamp, w1: pd.Timestamp, candidates: Sequence[str],
                config: MetaLabelingConfig = MetaLabelingConfig(), *, name: str = "", n_jobs: int | None = 1,
-               specs: Mapping | None = None) -> WindowFit | None:
+               specs: Mapping | None = None, keep_models: bool = False) -> WindowFit | None:
     """Fit the whole meta-labeling system for one window on the trades ``g`` of one strategy (all assets).
 
     Returns ``None`` when there are fewer than ``min_train`` training trades, a single class, or no test trade.
+    ``keep_models=True`` also stores the fitted objects of every combination in ``diagnostics["models"]``
+    (``{combo: {"estimator", "calibrator", "columns", "pca"}}``) so that a frozen model can be persisted and applied
+    to new events (quant_forge.paper_trading.models); the predictions are unchanged.
     """
     cfg = config
     specs = specs or default_model_specs(cfg.seed)
@@ -151,7 +154,7 @@ def fit_window(g: pd.DataFrame, w0: pd.Timestamp, w1: pd.Timestamp, candidates: 
     # 3. refit, Platt calibration on inner OOF, prediction of the window -----------------------------------------
     pred = pd.DataFrame({"row": test.index})
     for cname, (spec, t, cols, pca) in combos.items():
-        p_raw, _, pp = fit_predict(spec, t.params, X[cols], y, Xt[cols], pca=pca, n_jobs=n_jobs)
+        p_raw, est, pp = fit_predict(spec, t.params, X[cols], y, Xt[cols], pca=pca, n_jobs=n_jobs)
         if pp is not None:
             tuning[cname]["n_features"] = int(pp[-1].n_components_)
         m = ~np.isnan(t.oof)
@@ -160,6 +163,9 @@ def fit_window(g: pd.DataFrame, w0: pd.Timestamp, w1: pd.Timestamp, candidates: 
             cal = PlattCalibrator().fit(t.oof[m], y[m])
             p_cal, oof_cal = cal.predict(p_raw), cal.predict(t.oof[m])
         pred[f"p_{cname}_raw"], pred[f"p_{cname}"] = p_raw, p_cal
+        if keep_models:
+            diag.setdefault("models", {})[cname] = {"estimator": est, "calibrator": cal, "columns": list(cols),
+                                                    "pca": pp, "params": dict(t.params)}
         if cname == meta_name:
             diag["constants"] = fit_sizing_constants(oof_cal, y[m], r_tr[m], train[cfg.vol_column].to_numpy()[m],
                                                      vol_clip=cfg.vol_clip)

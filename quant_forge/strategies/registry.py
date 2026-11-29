@@ -9,8 +9,9 @@ import pandas as pd
 from enum import Enum
 
 from .base import Strategy
-from .implementations import (DonchianBreakoutContinuation, RsiCrossAbove, SupertrendRegimeConfluence,
-                              TisMomentumConfluence)
+from .implementations import (CandleBreakout, Connors3DayHighLow, DonchianBreakoutContinuation,
+                              LiquiditySweepVwapReversal, Nr7InsideDayLong, ObvOscillator, RsiCrossAbove,
+                              SupertrendRegimeConfluence, TisMomentumConfluence, VwapMeanReversion2Candle)
 from .results import StrategyResult
 from .spec import StrategySpec
 
@@ -28,7 +29,16 @@ def register(strategy: Strategy) -> None:
         _ALIASES[alias] = strategy.name
 
 
-for _cls in (RsiCrossAbove, DonchianBreakoutContinuation, TisMomentumConfluence, SupertrendRegimeConfluence):
+#: The four strategies of the reference notebook (behavioural oracle in tests/strategies/reference).
+REFERENCE_STRATEGIES = ("rsi_cross_above", "donchian_breakout_continuation", "tis_btc_momentum_confluence",
+                        "supertrend_regime_confluence")
+#: TradingView ports (Pine rules with QuantForge execution); provenance in pine_sources.PINE_SOURCES.
+PINE_STRATEGIES = ("connors_3day_high_low", "nr7_inside_day_long", "vwap_mean_reversion_2candle",
+                   "liquidity_sweep_vwap_reversal", "obv_oscillator", "candle_breakout")
+
+for _cls in (RsiCrossAbove, DonchianBreakoutContinuation, TisMomentumConfluence, SupertrendRegimeConfluence,
+             Connors3DayHighLow, Nr7InsideDayLong, VwapMeanReversion2Candle, LiquiditySweepVwapReversal,
+             ObvOscillator, CandleBreakout):
     register(_cls())
 
 

@@ -15,12 +15,14 @@ from quant_forge.strategies.bars import prepare_bars
 from .conftest import make_bars
 from .test_equivalence import CASES, LOOSE_DONCHIAN, LOOSE_ST, data
 
-NAMES = qs.list_strategies()
+NAMES = list(qs.REFERENCE_STRATEGIES)   # strategies with a reference-notebook oracle (CASES); Pine ports: test_pine_ports.py
 
 
 def test_registry():
     assert set(NAMES) == {"rsi_cross_above", "donchian_breakout_continuation",
                           "tis_btc_momentum_confluence", "supertrend_regime_confluence"}
+    assert set(qs.list_strategies()) == set(qs.REFERENCE_STRATEGIES) | set(qs.PINE_STRATEGIES)
+    assert len(qs.list_strategies()) == 10
     assert qs.get_strategy("strategy_432_btc") is qs.get_strategy("donchian_breakout_continuation")
     with pytest.raises(ValueError, match="Unknown strategy"):
         qs.run_strategy(make_bars(50), "nope")
@@ -146,7 +148,9 @@ def test_defaults_match_reference_signature(reference):
         assert getattr(tis, k) == d(k), k
     assert (tis.fee_bps, tis.slippage_ticks, tis.initial_capital) == (0.0, 5, 100_000.0)
     st = qs.SupertrendRegimeConfig()
-    skip = {"fee_bps", "slippage_ticks", "initial_capital", "allow_shorts", "risk_pct"}
+    skip = {"fee_bps", "slippage_ticks", "initial_capital", "allow_shorts", "risk_pct",
+            "spot_long_flat"}           # spot adaptation added for the primary-strategy study, not in the reference
+    assert st.spot_long_flat is False
     for f in dataclasses.fields(st):
         if f.name in skip:
             continue
@@ -241,7 +245,9 @@ def test_strategy_implementations_live_in_their_own_subpackage():
 
     impl = importlib.import_module("quant_forge.strategies.implementations")
     modules = {m.name for m in pkgutil.iter_modules(impl.__path__)}
-    assert modules == {"rsi_cross_above", "donchian_breakout", "tis_momentum", "supertrend_regime"}
+    assert modules == {"rsi_cross_above", "donchian_breakout", "tis_momentum", "supertrend_regime",
+                       "connors_3day", "nr7_inside_day", "vwap_mean_reversion", "liquidity_sweep_vwap",
+                       "obv_oscillator", "candle_breakout"}
     registered = {type(qs.get_strategy(n)).__module__.rsplit(".", 1)[0] for n in qs.list_strategies()}
     assert registered == {"quant_forge.strategies.implementations"}
     core = {m.name for m in pkgutil.iter_modules(importlib.import_module("quant_forge.strategies").__path__)}

@@ -24,6 +24,9 @@ SKIPPED_ZERO_QUANTITY = "skipped_zero_quantity"
 REJECTED_ORDER = "rejected_order"
 ORDER_DISCARDED_DATA_BREAK = "order_discarded_data_break"
 ORDER_UNFILLED_END_OF_DATA = "order_unfilled_end_of_data"
+SKIPPED_DAILY_LIMIT = "skipped_daily_limit"
+SKIPPED_RANGE_CONSUMED = "skipped_range_consumed"
+SKIPPED_LONG_FLAT = "skipped_long_flat"
 
 STATUS_DETAIL = {
     NOT_EVALUATED: "events generated without simulating execution or outcomes",
@@ -36,6 +39,9 @@ STATUS_DETAIL = {
     REJECTED_ORDER: "fill rejected (non-positive price or non-positive equity)",
     ORDER_DISCARDED_DATA_BREAK: "the pending entry order was discarded by a data break before its fill",
     ORDER_UNFILLED_END_OF_DATA: "the dataset ended before the pending entry order could fill",
+    SKIPPED_DAILY_LIMIT: "the strategy's one-trade-per-day limit was already used",
+    SKIPPED_RANGE_CONSUMED: "the reference range was already consumed by an earlier breakout",
+    SKIPPED_LONG_FLAT: "short entry not taken in the long/flat (spot) adaptation; any long was closed instead",
 }
 
 # Trade statuses.

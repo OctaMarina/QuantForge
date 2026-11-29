@@ -1,0 +1,275 @@
+{
+ "study": "binance_okx_meta_label_transfer",
+ "notebook": "research/primary_strategie/binance_okx_meta_label_transfer.ipynb",
+ "created_utc": "2026-11-28 11:26:03+00:00",
+ "data_end_exclusive": "2026-11-19 00:00:00+00:00",
+ "protocol_sha256": "44766aa70abf942c",
+ "amendments": [],
+ "evaluation_assets": [
+  "BTC",
+  "ETH",
+  "SOL",
+  "XRP",
+  "ADA",
+  "DOGE",
+  "LTC"
+ ],
+ "not_evaluated": {
+  "ZEC": "no matched window"
+ },
+ "training_universe_binance": [
+  "BTC",
+  "ETH",
+  "BNB",
+  "SOL",
+  "XRP",
+  "ADA",
+  "AVAX",
+  "BCH",
+  "DOGE",
+  "DOT",
+  "LINK",
+  "LTC",
+  "UNI",
+  "AAVE",
+  "ATOM",
+  "ETC",
+  "FIL",
+  "NEAR",
+  "TRX",
+  "XLM"
+ ],
+ "walk_forward": [
+  [
+   "2024-01-01",
+   "2024-04-01"
+  ],
+  [
+   "2024-04-01",
+   "2024-07-01"
+  ],
+  [
+   "2024-07-01",
+   "2024-10-01"
+  ],
+  [
+   "2024-10-01",
+   "2025-01-01"
+  ],
+  [
+   "2025-01-01",
+   "2025-04-01"
+  ],
+  [
+   "2025-04-01",
+   "2025-07-01"
+  ],
+  [
+   "2025-07-01",
+   "2025-10-01"
+  ],
+  [
+   "2025-10-01",
+   "2026-01-01"
+  ],
+  [
+   "2026-01-01",
+   "2026-04-01"
+  ],
+  [
+   "2026-04-01",
+   "2026-07-01"
+  ],
+  [
+   "2026-07-01",
+   "2026-10-01"
+  ],
+  [
+   "2026-10-01",
+   "2026-11-19"
+  ]
+ ],
+ "calendar": [
+  "2024-03-20",
+  "2026-11-18"
+ ],
+ "budget_units": {
+  "per_strategy": 7,
+  "donchian_rsi": 14
+ },
+ "cost_scenarios": {
+  "primary": "OKX fee 10 bps + hour-matched EUR book cost",
+  "stress": "OKX fee 35 bps + same book cost",
+  "binance_training": "10 bps + current Binance book cost"
+ },
+ "calibration_rule": {
+  "min_events": 50,
+  "min_per_class": 15
+ },
+ "decision_rule": [
+  "Classification of a paired Sharpe difference d with 95 % month-block interval [lo, hi] and margin 0.10: the transfer study's classify_difference (material improvement / improvement / equivalent / no material improvement or deterioration / insufficient evidence / deterioration / material deterioration).",
+  "B adds value for a strategy if D\u00d7P(B) \u2212 D is an improvement or material improvement in the primary scenario, stays positive under the 35 bps stress, and B's log loss is not above the training win-rate baseline.",
+  "C is preferred to B only if, on the dates where C runs, D\u00d7P(C) \u2212 D\u00d7P(B) is an improvement (interval above 0) and C's log loss is below B's (interval below 0); otherwise B is the simpler choice.",
+  "If neither holds, the primary strategy is carried forward without a meta-model; it trades with D unless D \u2212 U is a deterioration (interval below 0), then with U.  A meta-model whose D\u00d7P \u2212 D is a deterioration is dropped; an inconclusive one may only run in shadow beside the traded baseline.",
+  "Too thin to decide: the interval of D\u00d7P \u2212 D is wider than \u00b10.10 on both sides; the years of data needed for a \u00b10.10 half-width are reported (half-width scales with 1/sqrt(years))."
+ ],
+ "predictions_file": "okx_meta_label_oos_predictions.csv",
+ "decisions": [
+  {
+   "configuration": "DONCHIAN",
+   "role": "main",
+   "test events": 217,
+   "labelled": 217,
+   "Sharpe U": 0.9320175755,
+   "Sharpe D": 1.0054634176,
+   "Sharpe D\u00d7P (B)": 0.775696777,
+   "D\u00d7P(B) \u2212 D": "-0.23 [-0.45, +0.02]",
+   "verdict": "no material improvement",
+   "D\u00d7F(B) \u2212 D": "-0.00 [-0.00, +0.00]",
+   "D\u00d7P(B) \u2212 D\u00d7F(B)": "-0.23 [-0.45, +0.02]",
+   "D \u2212 U": "+0.07 [-0.29, +0.33]",
+   "D\u00d7P(B) \u2212 D @35": "-0.27 [-0.50, +0.01]",
+   "\u0394 log loss B \u2212 prior": "+0.0038 [-0.0080, +0.0165]",
+   "\u0394 Brier B \u2212 prior": "+0.0018 [-0.0040, +0.0080]",
+   "B adds value": false,
+   "C runs from": "2025-01-01",
+   "D\u00d7P(C) \u2212 D\u00d7P(B) (C dates)": "+0.04 [-0.42, +0.37]",
+   "\u0394 log loss C \u2212 B": "+0.0134 [-0.0259, +0.0479]",
+   "C preferred": false,
+   "too thin (\u00b10.10)": false,
+   "years for \u00b10.10 half-width": 14.7506812553,
+   "forward years for 80 % power at +0.20": 7.4497588842,
+   "recommendation (rule of \u00a73)": "carry the primary strategy without a meta-model (D); the frozen B may run only in shadow"
+  },
+  {
+   "configuration": "RSI",
+   "role": "main",
+   "test events": 89,
+   "labelled": 89,
+   "Sharpe U": 1.0104839788,
+   "Sharpe D": 1.1289902034,
+   "Sharpe D\u00d7P (B)": 1.1322469506,
+   "D\u00d7P(B) \u2212 D": "+0.00 [-0.01, +0.02]",
+   "verdict": "equivalent (within \u00b10.10)",
+   "D\u00d7F(B) \u2212 D": "+0.00 [+0.00, +0.00]",
+   "D\u00d7P(B) \u2212 D\u00d7F(B)": "+0.00 [-0.01, +0.02]",
+   "D \u2212 U": "+0.12 [-0.01, +0.34]",
+   "D\u00d7P(B) \u2212 D @35": "+0.01 [-0.01, +0.02]",
+   "\u0394 log loss B \u2212 prior": "-0.0001 [-0.0032, +0.0030]",
+   "\u0394 Brier B \u2212 prior": "-0.0001 [-0.0014, +0.0013]",
+   "B adds value": false,
+   "C runs from": "2025-10-01",
+   "D\u00d7P(C) \u2212 D\u00d7P(B) (C dates)": "-0.14 [-0.41, +0.61]",
+   "\u0394 log loss C \u2212 B": "+0.0729 [-0.0447, +0.1296]",
+   "C preferred": false,
+   "too thin (\u00b10.10)": false,
+   "years for \u00b10.10 half-width": 0.0632208385,
+   "forward years for 80 % power at +0.20": 0.0350174026,
+   "recommendation (rule of \u00a73)": "carry the primary strategy without a meta-model (D); the frozen B may run only in shadow"
+  },
+  {
+   "configuration": "TIS-E",
+   "role": "targeted",
+   "test events": 176,
+   "labelled": 176,
+   "Sharpe U": 1.0039460107,
+   "Sharpe D": 1.1865687305,
+   "Sharpe D\u00d7P (B)": 1.2353007076,
+   "D\u00d7P(B) \u2212 D": "+0.05 [-0.02, +0.23]",
+   "verdict": "no material deterioration",
+   "D\u00d7F(B) \u2212 D": "+0.00 [-0.00, +0.00]",
+   "D\u00d7P(B) \u2212 D\u00d7F(B)": "+0.05 [-0.02, +0.22]",
+   "D \u2212 U": "+0.18 [-0.03, +0.46]",
+   "D\u00d7P(B) \u2212 D @35": "+0.05 [-0.02, +0.23]",
+   "\u0394 log loss B \u2212 prior": "+0.0021 [-0.0103, +0.0155]",
+   "\u0394 Brier B \u2212 prior": "+0.0010 [-0.0049, +0.0072]",
+   "B adds value": false,
+   "C runs from": "2025-04-01",
+   "D\u00d7P(C) \u2212 D\u00d7P(B) (C dates)": "-0.29 [-0.62, +0.06]",
+   "\u0394 log loss C \u2212 B": "+0.0368 [+0.0035, +0.0770]",
+   "C preferred": false,
+   "too thin (\u00b10.10)": false,
+   "years for \u00b10.10 half-width": 3.9548073811,
+   "forward years for 80 % power at +0.20": 2.0910444421,
+   "recommendation (rule of \u00a73)": "carry the primary strategy without a meta-model (D); the frozen B may run only in shadow"
+  },
+  {
+   "configuration": "TIS-U",
+   "role": "targeted",
+   "test events": 173,
+   "labelled": 173,
+   "Sharpe U": 1.1190782436,
+   "Sharpe D": 1.2764876333,
+   "Sharpe D\u00d7P (B)": 1.3126048317,
+   "D\u00d7P(B) \u2212 D": "+0.04 [-0.04, +0.19]",
+   "verdict": "no material deterioration",
+   "D\u00d7F(B) \u2212 D": "+0.00 [-0.00, +0.00]",
+   "D\u00d7P(B) \u2212 D\u00d7F(B)": "+0.04 [-0.04, +0.19]",
+   "D \u2212 U": "+0.16 [-0.04, +0.42]",
+   "D\u00d7P(B) \u2212 D @35": "+0.03 [-0.05, +0.19]",
+   "\u0394 log loss B \u2212 prior": "-0.0003 [-0.0143, +0.0134]",
+   "\u0394 Brier B \u2212 prior": "-0.0001 [-0.0066, +0.0063]",
+   "B adds value": false,
+   "C runs from": "2025-01-01",
+   "D\u00d7P(C) \u2212 D\u00d7P(B) (C dates)": "-0.39 [-1.03, +0.03]",
+   "\u0394 log loss C \u2212 B": "+0.0243 [-0.0097, +0.0526]",
+   "C preferred": false,
+   "too thin (\u00b10.10)": false,
+   "years for \u00b10.10 half-width": 3.5545339716,
+   "forward years for 80 % power at +0.20": 1.8216905071,
+   "recommendation (rule of \u00a73)": "carry the primary strategy without a meta-model (D); the frozen B may run only in shadow"
+  },
+  {
+   "configuration": "OBVOSC",
+   "role": "exploratory",
+   "test events": 163,
+   "labelled": 161,
+   "Sharpe U": 0.3316699482,
+   "Sharpe D": 0.5265219626,
+   "Sharpe D\u00d7P (B)": 0.5925713719,
+   "D\u00d7P(B) \u2212 D": "+0.07 [-0.06, +0.19]",
+   "verdict": "no material deterioration",
+   "D\u00d7F(B) \u2212 D": "-0.00 [-0.00, +0.00]",
+   "D\u00d7P(B) \u2212 D\u00d7F(B)": "+0.07 [-0.06, +0.19]",
+   "D \u2212 U": "+0.19 [-0.22, +0.47]",
+   "D\u00d7P(B) \u2212 D @35": "+0.07 [-0.06, +0.19]",
+   "\u0394 log loss B \u2212 prior": "-0.0051 [-0.0198, +0.0091]",
+   "\u0394 Brier B \u2212 prior": "-0.0023 [-0.0095, +0.0046]",
+   "B adds value": false,
+   "C runs from": "2025-04-01",
+   "D\u00d7P(C) \u2212 D\u00d7P(B) (C dates)": "+0.16 [-0.11, +0.46]",
+   "\u0394 log loss C \u2212 B": "+0.0148 [-0.0270, +0.0563]",
+   "C preferred": false,
+   "too thin (\u00b10.10)": false,
+   "years for \u00b10.10 half-width": 4.2117467872,
+   "forward years for 80 % power at +0.20": 2.0878145464,
+   "recommendation (rule of \u00a73)": "carry the primary strategy without a meta-model (D); the frozen B may run only in shadow"
+  },
+  {
+   "configuration": "DONCHIAN+RSI",
+   "role": "main (portfolio)",
+   "test events": 306,
+   "labelled": 306,
+   "Sharpe U": 1.1141377775,
+   "Sharpe D": 1.2578196179,
+   "Sharpe D\u00d7P (B)": 1.2465455271,
+   "D\u00d7P(B) \u2212 D": "-0.01 [-0.11, +0.10]",
+   "verdict": "insufficient evidence",
+   "D\u00d7F(B) \u2212 D": "+0.00 [-0.00, +0.00]",
+   "D\u00d7P(B) \u2212 D\u00d7F(B)": "-0.01 [-0.11, +0.10]",
+   "D \u2212 U": "+0.14 [-0.08, +0.37]",
+   "D\u00d7P(B) \u2212 D @35": "-0.03 [-0.13, +0.09]",
+   "\u0394 log loss B \u2212 prior": "+0.0027 [-0.0059, +0.0124]",
+   "\u0394 Brier B \u2212 prior": "+0.0013 [-0.0029, +0.0060]",
+   "B adds value": false,
+   "C runs from": "2025-10-01",
+   "D\u00d7P(C) \u2212 D\u00d7P(B) (C dates)": "-0.14 [-0.53, +0.11]",
+   "\u0394 log loss C \u2212 B": "+0.0226 [-0.0217, +0.0608]",
+   "C preferred": false,
+   "too thin (\u00b10.10)": true,
+   "years for \u00b10.10 half-width": 2.9556137769,
+   "forward years for 80 % power at +0.20": 1.5027884801,
+   "recommendation (rule of \u00a73)": "carry the primary strategy without a meta-model (D); the frozen B may run only in shadow"
+  }
+ ]
+}

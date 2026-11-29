@@ -1,0 +1,2577 @@
+{
+  "study": "binance_okx_strategy_transfer",
+  "notebook": "research/primary_strategie/binance_okx_strategy_transfer.ipynb",
+  "created_utc": "2026-11-27 20:48:16+00:00",
+  "data_end_exclusive": "2026-11-19 00:00:00+00:00",
+  "quant_forge_version": "0.2.0",
+  "venue_facts": {
+    "verified_on": "2026-11-26",
+    "okx_candles_endpoint": "GET /api/v5/market/history-candles (<= 300 rows, 20 req / 2 s, ts = open time ms UTC)",
+    "okx_bars": {
+      "donchian": "4H (UTC multiples of 4 h)",
+      "rsi": "1Dutc (opens 00:00 UTC)"
+    },
+    "okx_api_domain_eea": "https://eea.okx.com",
+    "okx_public_data_identical_on_eea_domain": true,
+    "okx_eea_tradeable_quotes": [
+      "EUR (book quote list EUR, EURC)",
+      "USDC (unified book: USDG, USD, USDC, RLUSD)"
+    ],
+    "okx_usdt_for_eea": "not tradeable (OKX statement, 2026-06)",
+    "okx_eea_spot_fees_regular": {
+      "with_xperps": {
+        "maker_bps": 8,
+        "taker_bps": 10
+      },
+      "without_xperps": {
+        "maker_bps": 20,
+        "taker_bps": 35
+      }
+    },
+    "okx_history_start": {
+      "USDT_4H_BTC_ETH": "2018-01-11",
+      "USDT_1Dutc_most": "2020-01-01",
+      "EUR_books": "from 2023-11-21 (listing)",
+      "USDC_books": "from 2025-08-21 (listing)"
+    },
+    "okx_not_listed": [
+      "VET"
+    ],
+    "instrument_snapshot": "2026-11-26T185909Z"
+  },
+  "account_assumptions_unresolved": [
+    "the account can trade every selected book (public lists show no regional restriction; check GET /api/v5/account/instruments with the account's key)",
+    "fee tier: 10 bps taker needs an X-Perps account; otherwise 35 bps (zero-fee pairs not public)",
+    "funding in EUR via SEPA; RON/EUR/USDC conversion costs not modelled",
+    "fills at the bar open; live latency adds the +1/+5 minute sensitivity measured in section 6.1",
+    "book costs outside the sample days assumed equal to the instrument's sample median"
+  ],
+  "data_conventions": {
+    "binance": {
+      "source": "Binance spot REST klines, QuantForge cache (read-only here)",
+      "cache_dirs": {
+        "4h": "/home/octa/.cache/quantforge/binance_klines_4h",
+        "1d": "/home/octa/.cache/quantforge/binance_klines_1d"
+      },
+      "quote": "USDT",
+      "intervals": {
+        "donchian_breakout_continuation": "4h",
+        "rsi_cross_above": "1d"
+      },
+      "warmup_days": 30,
+      "preserved": true,
+      "fingerprints": {
+        "4h": {
+          "BTC": "ca3118180bb6061a",
+          "ETH": "722c586a1f2ff363",
+          "BNB": "b31f6c69ea5bfd9d",
+          "SOL": "3dc7d0b7d1f6fd8d",
+          "XRP": "a2a24a2b7a56c377",
+          "ADA": "fe9900882fa87195",
+          "AVAX": "f376fdffcf14965f",
+          "BCH": "645857bbd2da6cb9",
+          "DOGE": "db6fb79ad3d82efb",
+          "DOT": "35135154020aa0cf",
+          "LINK": "d26840adcaa46ba1",
+          "LTC": "d26ace8748e98a42",
+          "UNI": "da2052273ae67df0",
+          "AAVE": "6cc3aeb419f926ad",
+          "ATOM": "97b4a51dc3648967",
+          "ETC": "ef93966ea4141f46",
+          "FIL": "d46352d752a4d7fd",
+          "NEAR": "12a55016a3cc0a48",
+          "TRX": "95b6c474206e2856",
+          "XLM": "b2360ca1834e087a",
+          "ALGO": "fcbd461dfccbc227",
+          "VET": "950255ad48b1e850",
+          "THETA": "e7cc9eba7ce88f48",
+          "SAND": "c707e40cf53ab2dc",
+          "MANA": "5d544d678fa05351",
+          "AXS": "5e8b389bcf36ab46",
+          "ICP": "b39ae68044636a30",
+          "HBAR": "a924a600b1b727d0",
+          "CRV": "a35db20524b32832",
+          "GRT": "3863e8730b8a7ba1",
+          "ENJ": "b54c8094bed09400",
+          "CHZ": "cfa1d02dcf2d5635",
+          "ZEC": "3196e6710c95448f",
+          "DASH": "1182b31ef4332020",
+          "XTZ": "9f37c2097b751bf6",
+          "COMP": "27a4dc66a7831cf1",
+          "SNX": "7785d2fb1c01dbc9",
+          "IOTA": "120082e31ad396ac",
+          "ZIL": "65f19ca53e4d6519",
+          "QTUM": "134cafaf6aa922bf"
+        },
+        "1d": {
+          "BTC": "76dbaceeeacd0516",
+          "ETH": "1a3850faf580110a",
+          "BNB": "572dbbc9ef438513",
+          "SOL": "dced28a4ff317deb",
+          "XRP": "f1d384cba7e1fe24",
+          "ADA": "4c19a3432d5b9b89",
+          "AVAX": "d05c9de37c0afb28",
+          "BCH": "0ef4deb86894bd86",
+          "DOGE": "034f6a5a6e412e56",
+          "DOT": "6aa1062a488b2309",
+          "LINK": "9c83d97e74b89400",
+          "LTC": "09dc8fee2d854168",
+          "UNI": "e22ab44228075fa5",
+          "AAVE": "1c16289ab7fe7652",
+          "ATOM": "c12699b3cffadee3",
+          "ETC": "9f8cf63d8f008829",
+          "FIL": "8fdccef3527d2d04",
+          "NEAR": "49aaf054b90e5c0c",
+          "TRX": "681dc9909bab9652",
+          "XLM": "2c27ad37cab45d34",
+          "ALGO": "f67cf9cae312ca25",
+          "VET": "8e22849856e3ee97",
+          "THETA": "ca50d30ea6ab2f3c",
+          "SAND": "e0dc55255987320c",
+          "MANA": "c8950e205176e849",
+          "AXS": "8fd9f8e5dfec9282",
+          "ICP": "d13ca8b2050fb3d1",
+          "HBAR": "50e12ae9bcdda2fa",
+          "CRV": "dbb48197a8e9d86d",
+          "GRT": "cf2426dcbcd7598c",
+          "ENJ": "7b315d5d7baabe7d",
+          "CHZ": "c0cc3ec3debea960",
+          "ZEC": "ad2b6fbb6b12d54f",
+          "DASH": "215c448bb38a3cd5",
+          "XTZ": "1b27046ed248f759",
+          "COMP": "158c1ceb95c4a999",
+          "SNX": "d4e735505010a402",
+          "IOTA": "3f7130eff5d80acc",
+          "ZIL": "0ea7bcb260d44c67",
+          "QTUM": "d2b267b67f78c533"
+        }
+      },
+      "first_bar": {
+        "4h": {
+          "BTC": "2017-09-16 04:00:00+00:00",
+          "ETH": "2017-09-16 04:00:00+00:00",
+          "BNB": "2017-12-06 00:00:00+00:00",
+          "SOL": "2020-09-10 04:00:00+00:00",
+          "XRP": "2018-06-03 08:00:00+00:00",
+          "ADA": "2018-05-17 04:00:00+00:00",
+          "AVAX": "2020-10-22 04:00:00+00:00",
+          "BCH": "2019-12-28 08:00:00+00:00",
+          "DOGE": "2019-08-04 12:00:00+00:00",
+          "DOT": "2020-09-17 20:00:00+00:00",
+          "LINK": "2019-02-15 08:00:00+00:00",
+          "LTC": "2018-01-12 00:00:00+00:00",
+          "UNI": "2020-10-17 00:00:00+00:00",
+          "AAVE": "2020-11-14 00:00:00+00:00",
+          "ATOM": "2019-05-29 04:00:00+00:00",
+          "ETC": "2018-07-12 00:00:00+00:00",
+          "FIL": "2020-11-14 16:00:00+00:00",
+          "NEAR": "2020-11-13 04:00:00+00:00",
+          "TRX": "2018-07-11 08:00:00+00:00",
+          "XLM": "2018-06-30 08:00:00+00:00",
+          "ALGO": "2019-07-22 00:00:00+00:00",
+          "VET": "2018-08-24 04:00:00+00:00",
+          "THETA": "2019-05-10 04:00:00+00:00",
+          "SAND": "2020-09-13 12:00:00+00:00",
+          "MANA": "2020-09-05 08:00:00+00:00",
+          "AXS": "2020-12-04 12:00:00+00:00",
+          "ICP": "2021-06-10 00:00:00+00:00",
+          "HBAR": "2019-10-29 04:00:00+00:00",
+          "CRV": "2020-09-14 04:00:00+00:00",
+          "GRT": "2021-01-16 20:00:00+00:00",
+          "ENJ": "2019-05-18 04:00:00+00:00",
+          "CHZ": "2019-10-06 04:00:00+00:00",
+          "ZEC": "2019-04-20 04:00:00+00:00",
+          "DASH": "2019-04-27 04:00:00+00:00",
+          "XTZ": "2019-10-24 08:00:00+00:00",
+          "COMP": "2020-07-25 04:00:00+00:00",
+          "SNX": "2020-08-08 12:00:00+00:00",
+          "IOTA": "2018-06-30 08:00:00+00:00",
+          "ZIL": "2019-03-21 08:00:00+00:00",
+          "QTUM": "2018-04-18 08:00:00+00:00"
+        },
+        "1d": {
+          "BTC": "2017-09-16 00:00:00+00:00",
+          "ETH": "2017-09-16 00:00:00+00:00",
+          "BNB": "2017-12-06 00:00:00+00:00",
+          "SOL": "2020-09-10 00:00:00+00:00",
+          "XRP": "2018-06-03 00:00:00+00:00",
+          "ADA": "2018-05-17 00:00:00+00:00",
+          "AVAX": "2020-10-22 00:00:00+00:00",
+          "BCH": "2019-12-28 00:00:00+00:00",
+          "DOGE": "2019-08-04 00:00:00+00:00",
+          "DOT": "2020-09-17 00:00:00+00:00",
+          "LINK": "2019-02-15 00:00:00+00:00",
+          "LTC": "2018-01-12 00:00:00+00:00",
+          "UNI": "2020-10-17 00:00:00+00:00",
+          "AAVE": "2020-11-14 00:00:00+00:00",
+          "ATOM": "2019-05-29 00:00:00+00:00",
+          "ETC": "2018-07-12 00:00:00+00:00",
+          "FIL": "2020-11-14 00:00:00+00:00",
+          "NEAR": "2020-11-13 00:00:00+00:00",
+          "TRX": "2018-07-11 00:00:00+00:00",
+          "XLM": "2018-06-30 00:00:00+00:00",
+          "ALGO": "2019-07-22 00:00:00+00:00",
+          "VET": "2018-08-24 00:00:00+00:00",
+          "THETA": "2019-05-10 00:00:00+00:00",
+          "SAND": "2020-09-13 00:00:00+00:00",
+          "MANA": "2020-09-05 00:00:00+00:00",
+          "AXS": "2020-12-04 00:00:00+00:00",
+          "ICP": "2021-06-10 00:00:00+00:00",
+          "HBAR": "2019-10-29 00:00:00+00:00",
+          "CRV": "2020-09-14 00:00:00+00:00",
+          "GRT": "2021-01-16 00:00:00+00:00",
+          "ENJ": "2019-05-18 00:00:00+00:00",
+          "CHZ": "2019-10-06 00:00:00+00:00",
+          "ZEC": "2019-04-20 00:00:00+00:00",
+          "DASH": "2019-04-27 00:00:00+00:00",
+          "XTZ": "2019-10-24 00:00:00+00:00",
+          "COMP": "2020-07-25 00:00:00+00:00",
+          "SNX": "2020-08-08 00:00:00+00:00",
+          "IOTA": "2018-06-30 00:00:00+00:00",
+          "ZIL": "2019-03-21 00:00:00+00:00",
+          "QTUM": "2018-04-18 00:00:00+00:00"
+        }
+      }
+    },
+    "okx": {
+      "source": "OKX public REST history-candles, confirm == 1 only",
+      "cache_dirs": {
+        "4H": "/home/octa/.cache/quantforge/okx_candles_4H",
+        "1Dutc": "/home/octa/.cache/quantforge/okx_candles_1Dutc"
+      },
+      "loader": "quant_forge.data.load_okx_bars / okx_candles_to_bars",
+      "bars": {
+        "donchian_breakout_continuation": "4H",
+        "rsi_cross_above": "1Dutc"
+      },
+      "warmup_days": 30,
+      "preroll_days": 90,
+      "empty_bars": "flat: zero-volume confirmed candles (published with the previous close) stay valid bars; sensitivity 'invalid' = segment break (Binance-kline rule)",
+      "consistent_history_from": "2022-06-01 00:00:00+00:00",
+      "missing_candles": "bar_seq jump -> indicator segment break (same rule as Binance klines)"
+    },
+    "bar_frame": "quant_forge.data.klines_to_bars columns; index = bar end (UTC) = decision time",
+    "fills": "next valid bar open of the execution venue at/after the decision time (quant_forge.strategy_testing.rebase_trades for cross-venue execution)",
+    "sizing": "10,000 per trade in the execution quote currency, non-compounding sleeve, equal weight",
+    "costs_bps_per_fill": {
+      "identical": [
+        10.0,
+        2.0
+      ],
+      "okx_fee_xperps": 10.0,
+      "okx_fee_plain": 35.0,
+      "okx_book_cost_median_by_quote": {
+        "EUR": "59.90107543927009",
+        "USDC": "35.84052316732145",
+        "USDT": "1.385973781116434"
+      }
+    }
+  },
+  "decision_rule": {
+    "preregistered": "C preferred unless B beats C by > 0.10 Sharpe with the paired month-block interval excluding 0; same test CU vs C; too thin if the B \u2212 C half-width > 0.10; execution book = lower median 10k cost over shared assets (EUR on ties within 2 bps); universe = live book, median 10k cost <= 25 bps over >= 12 snapshots",
+    "amendments_after_results": [
+      "execution book statistic computed over assets eligible on either book (the all-asset median was set by excluded books)",
+      "signal source: OKX-first order C > CU > B, choose the most preferred candidate not beaten by a less-preferred one (the rule did not cover B beats C, CU does not, B ~ CU)"
+    ],
+    "book_rule_table": [
+      {
+        "statistic": "pre-registered: median 10k cost, all shared assets",
+        "assets": 39,
+        "EUR": 59.90107543927009,
+        "USDC": 35.84052316732145
+      },
+      {
+        "statistic": "amended: median 10k cost, assets eligible on either book",
+        "assets": 10,
+        "EUR": 13.481501529949146,
+        "USDC": 12.86694848616099
+      },
+      {
+        "statistic": "assets eligible (median cost <= 25 bps, >= 12 snapshots)",
+        "assets": 39,
+        "EUR": 8.0,
+        "USDC": 9.0
+      }
+    ]
+  },
+  "strategies": {
+    "donchian_breakout_continuation": {
+      "label": "Donchian 4h",
+      "parameters_frozen": {
+        "dc_length": 30,
+        "atr_length": 14,
+        "adx_length": 14,
+        "ema_length": 200,
+        "min_break_atr": 0.5,
+        "adx_min": 22.0,
+        "hold_bars": 20,
+        "equity_pct": 95.0,
+        "allow_longs": true,
+        "allow_shorts": false,
+        "initial_capital": 10000.0,
+        "fee_bps": 10.0,
+        "slippage_ticks": 0,
+        "tick_size": 0.1,
+        "execution": "next_open"
+      },
+      "decision": {
+        "signal_venue": "OKX",
+        "signal_instrument": "OKX X-USDT",
+        "signal_instrument_literal_rule": "Binance X-USDT",
+        "execution_book": "OKX X-EUR",
+        "execution_book_preregistered_statistic": "OKX X-USDC",
+        "quote_currency": "EUR",
+        "B_minus_C_sharpe": 0.3044267512083769,
+        "B_minus_C_ci": "[+0.02, +0.69]",
+        "CU_minus_C_sharpe": 0.24157631588362993,
+        "CU_minus_C_ci": "[-0.07, +0.65]",
+        "B_minus_CU_sharpe": 0.06285043532474699,
+        "B_minus_CU_ci": "[-0.03, +0.17]",
+        "too_thin": true,
+        "overlap_years": 2.665753424657534,
+        "years_needed_for_pm_0.10": 30.224577471584,
+        "selected_universe_pairs_identical_costs": {
+          "C \u2212 B": "+0.026 [-0.38, +0.44]",
+          "CU \u2212 C": "-0.016 [-0.52, +0.48]",
+          "B \u2212 CU": "-0.010 [-0.15, +0.13]"
+        },
+        "selected_universe_share_of_original": {
+          "assets": "8 / 40",
+          "assets_with_matched_history": 7,
+          "asset_days": 0.0653885220924327,
+          "A_trades": 0.06335514574657941
+        }
+      },
+      "net_results_selected_universe": [
+        {
+          "strategy": "Donchian 4h",
+          "scenario": "identical 10+2",
+          "variant": "A",
+          "assets": 7,
+          "days": 973,
+          "trades": 213,
+          "mean_trade_bps": 167.84718779443043,
+          "ann_return": 0.187828084325317,
+          "sharpe": 0.9817576522738356,
+          "sharpe CI": "[-0.54, +2.36]",
+          "max_dd": -0.21310418827881383
+        },
+        {
+          "strategy": "Donchian 4h",
+          "scenario": "identical 10+2",
+          "variant": "B",
+          "assets": 7,
+          "days": 973,
+          "trades": 213,
+          "mean_trade_bps": 165.52953934964523,
+          "ann_return": 0.18538479976827002,
+          "sharpe": 0.97154623398084,
+          "sharpe CI": "[-0.57, +2.41]",
+          "max_dd": -0.2177521676919132
+        },
+        {
+          "strategy": "Donchian 4h",
+          "scenario": "identical 10+2",
+          "variant": "C",
+          "assets": 7,
+          "days": 973,
+          "trades": 226,
+          "mean_trade_bps": 164.3094921263678,
+          "ann_return": 0.19878803132933023,
+          "sharpe": 0.9979062049705921,
+          "sharpe CI": "[-0.52, +2.42]",
+          "max_dd": -0.18447284268848763
+        },
+        {
+          "strategy": "Donchian 4h",
+          "scenario": "identical 10+2",
+          "variant": "CU (selected)",
+          "assets": 7,
+          "days": 973,
+          "trades": 217,
+          "mean_trade_bps": 167.1019438317537,
+          "ann_return": 0.19001740683496343,
+          "sharpe": 0.9817900753469043,
+          "sharpe CI": "[-0.60, +2.42]",
+          "max_dd": -0.22304179935148372
+        },
+        {
+          "strategy": "Donchian 4h",
+          "scenario": "OKX with X-Perps",
+          "variant": "A",
+          "assets": 7,
+          "days": 973,
+          "trades": 213,
+          "mean_trade_bps": 169.38095474940746,
+          "ann_return": 0.1895990388595497,
+          "sharpe": 0.990811098722436,
+          "sharpe CI": "[-0.53, +2.37]",
+          "max_dd": -0.21198990714116617
+        },
+        {
+          "strategy": "Donchian 4h",
+          "scenario": "OKX with X-Perps",
+          "variant": "B",
+          "assets": 7,
+          "days": 973,
+          "trades": 213,
+          "mean_trade_bps": 152.6136188995944,
+          "ann_return": 0.17048778334566944,
+          "sharpe": 0.8957435138847558,
+          "sharpe CI": "[-0.67, +2.33]",
+          "max_dd": -0.2261385138645382
+        },
+        {
+          "strategy": "Donchian 4h",
+          "scenario": "OKX with X-Perps",
+          "variant": "C",
+          "assets": 7,
+          "days": 973,
+          "trades": 226,
+          "mean_trade_bps": 150.63223736875565,
+          "ann_return": 0.18190147606319465,
+          "sharpe": 0.9161357336400323,
+          "sharpe CI": "[-0.61, +2.34]",
+          "max_dd": -0.19425911380621774
+        },
+        {
+          "strategy": "Donchian 4h",
+          "scenario": "OKX with X-Perps",
+          "variant": "CU (selected)",
+          "assets": 7,
+          "days": 973,
+          "trades": 217,
+          "mean_trade_bps": 154.19965510531208,
+          "ann_return": 0.17483866408532528,
+          "sharpe": 0.9056721240504652,
+          "sharpe CI": "[-0.69, +2.35]",
+          "max_dd": -0.2320063474343408
+        },
+        {
+          "strategy": "Donchian 4h",
+          "scenario": "OKX without X-Perps",
+          "variant": "A",
+          "assets": 7,
+          "days": 973,
+          "trades": 213,
+          "mean_trade_bps": 169.38095474940746,
+          "ann_return": 0.1895990388595497,
+          "sharpe": 0.990811098722436,
+          "sharpe CI": "[-0.53, +2.37]",
+          "max_dd": -0.21198990714116617
+        },
+        {
+          "strategy": "Donchian 4h",
+          "scenario": "OKX without X-Perps",
+          "variant": "B",
+          "assets": 7,
+          "days": 973,
+          "trades": 213,
+          "mean_trade_bps": 102.1816528863321,
+          "ann_return": 0.11230505002296902,
+          "sharpe": 0.5930761173743809,
+          "sharpe CI": "[-1.05, +2.05]",
+          "max_dd": -0.2617236350468839
+        },
+        {
+          "strategy": "Donchian 4h",
+          "scenario": "OKX without X-Perps",
+          "variant": "C",
+          "assets": 7,
+          "days": 973,
+          "trades": 226,
+          "mean_trade_bps": 100.20522976773273,
+          "ann_return": 0.11986871750562107,
+          "sharpe": 0.6074666825015272,
+          "sharpe CI": "[-0.97, +2.08]",
+          "max_dd": -0.23171559396742514
+        },
+        {
+          "strategy": "Donchian 4h",
+          "scenario": "OKX without X-Perps",
+          "variant": "CU (selected)",
+          "assets": 7,
+          "days": 973,
+          "trades": 217,
+          "mean_trade_bps": 103.76372003247593,
+          "ann_return": 0.11552747132558369,
+          "sharpe": 0.6011746805000996,
+          "sharpe CI": "[-1.05, +2.05]",
+          "max_dd": -0.2697217864934962
+        }
+      ],
+      "universe": [
+        {
+          "asset": "BTC",
+          "signal_instrument": "BTC-USDT",
+          "execution_instrument": "BTC-EUR",
+          "okx_listTime": "2023-11-21 04:11:00+00:00",
+          "median_book_cost_10k_bps": "0.98",
+          "traded_bar_share_last_365d": "1.0",
+          "in_matched_comparison": true
+        },
+        {
+          "asset": "ETH",
+          "signal_instrument": "ETH-USDT",
+          "execution_instrument": "ETH-EUR",
+          "okx_listTime": "2023-11-21 04:11:00+00:00",
+          "median_book_cost_10k_bps": "1.18",
+          "traded_bar_share_last_365d": "1.0",
+          "in_matched_comparison": true
+        },
+        {
+          "asset": "SOL",
+          "signal_instrument": "SOL-USDT",
+          "execution_instrument": "SOL-EUR",
+          "okx_listTime": "2023-11-21 04:11:00+00:00",
+          "median_book_cost_10k_bps": "4.63",
+          "traded_bar_share_last_365d": "1.0",
+          "in_matched_comparison": true
+        },
+        {
+          "asset": "XRP",
+          "signal_instrument": "XRP-USDT",
+          "execution_instrument": "XRP-EUR",
+          "okx_listTime": "2024-03-14 02:30:00+00:00",
+          "median_book_cost_10k_bps": "5.0",
+          "traded_bar_share_last_365d": "1.0",
+          "in_matched_comparison": true
+        },
+        {
+          "asset": "ADA",
+          "signal_instrument": "ADA-USDT",
+          "execution_instrument": "ADA-EUR",
+          "okx_listTime": "2023-11-21 04:11:00+00:00",
+          "median_book_cost_10k_bps": "20.87",
+          "traded_bar_share_last_365d": "0.998",
+          "in_matched_comparison": true
+        },
+        {
+          "asset": "DOGE",
+          "signal_instrument": "DOGE-USDT",
+          "execution_instrument": "DOGE-EUR",
+          "okx_listTime": "2023-11-21 04:11:00+00:00",
+          "median_book_cost_10k_bps": "12.51",
+          "traded_bar_share_last_365d": "0.999",
+          "in_matched_comparison": true
+        },
+        {
+          "asset": "LTC",
+          "signal_instrument": "LTC-USDT",
+          "execution_instrument": "LTC-EUR",
+          "okx_listTime": "2023-11-21 04:11:00+00:00",
+          "median_book_cost_10k_bps": "14.45",
+          "traded_bar_share_last_365d": "0.994",
+          "in_matched_comparison": true
+        },
+        {
+          "asset": "ZEC",
+          "signal_instrument": "ZEC-USDT",
+          "execution_instrument": "ZEC-EUR",
+          "okx_listTime": "2026-02-26 06:00:00+00:00",
+          "median_book_cost_10k_bps": "15.48",
+          "traded_bar_share_last_365d": "0.989",
+          "in_matched_comparison": false
+        }
+      ],
+      "excluded": {
+        "BNB": "median 10k book cost 169.3 bps > 25",
+        "AVAX": "median 10k book cost 44.3 bps > 25",
+        "BCH": "median 10k book cost 1106.5 bps > 25",
+        "DOT": "median 10k book cost 45.8 bps > 25",
+        "LINK": "median 10k book cost 35.4 bps > 25",
+        "UNI": "median 10k book cost 31.1 bps > 25",
+        "AAVE": "median 10k book cost 31.5 bps > 25",
+        "ATOM": "median 10k book cost 55.4 bps > 25",
+        "ETC": "10k order unfillable in most snapshots",
+        "FIL": "median 10k book cost 59.9 bps > 25",
+        "NEAR": "median 10k book cost 28.4 bps > 25",
+        "TRX": "median 10k book cost 29.4 bps > 25",
+        "XLM": "median 10k book cost 60.2 bps > 25",
+        "ALGO": "median 10k book cost 72.9 bps > 25",
+        "VET": "no live OKX VET-EUR book",
+        "THETA": "median 10k book cost 108.9 bps > 25",
+        "SAND": "median 10k book cost 454.7 bps > 25",
+        "MANA": "median 10k book cost 78.1 bps > 25",
+        "AXS": "median 10k book cost 104.0 bps > 25",
+        "ICP": "median 10k book cost 50.7 bps > 25",
+        "HBAR": "median 10k book cost 64.3 bps > 25",
+        "CRV": "median 10k book cost 49.4 bps > 25",
+        "GRT": "median 10k book cost 79.1 bps > 25",
+        "ENJ": "10k order unfillable in most snapshots",
+        "CHZ": "median 10k book cost 57.5 bps > 25",
+        "DASH": "10k order unfillable in most snapshots",
+        "XTZ": "median 10k book cost 160.5 bps > 25",
+        "COMP": "10k order unfillable in most snapshots",
+        "SNX": "median 10k book cost 64.4 bps > 25",
+        "IOTA": "10k order unfillable in most snapshots",
+        "ZIL": "10k order unfillable in most snapshots",
+        "QTUM": "10k order unfillable in most snapshots"
+      }
+    },
+    "rsi_cross_above": {
+      "label": "RSI 1d",
+      "parameters_frozen": {
+        "rsi_length": 14,
+        "rsi_level": 70.0,
+        "initial_capital": 100000.0,
+        "fee_bps": 5.0,
+        "slippage_ticks": 0,
+        "tick_size": 0.1,
+        "execution": "next_open"
+      },
+      "decision": {
+        "signal_venue": "OKX",
+        "signal_instrument": "OKX X-EUR",
+        "signal_instrument_literal_rule": "OKX X-EUR",
+        "execution_book": "OKX X-EUR",
+        "execution_book_preregistered_statistic": "OKX X-USDC",
+        "quote_currency": "EUR",
+        "B_minus_C_sharpe": 0.005891388737873093,
+        "B_minus_C_ci": "[-0.09, +0.35]",
+        "CU_minus_C_sharpe": 0.009425975382318152,
+        "CU_minus_C_ci": "[-0.10, +0.37]",
+        "B_minus_CU_sharpe": -0.003534586644445059,
+        "B_minus_CU_ci": "[-0.05, +0.02]",
+        "too_thin": true,
+        "overlap_years": 2.6684931506849314,
+        "years_needed_for_pm_0.10": 13.225574151144711,
+        "selected_universe_pairs_identical_costs": {
+          "C \u2212 B": "-0.052 [-0.34, +0.07]",
+          "CU \u2212 C": "+0.047 [-0.07, +0.33]",
+          "B \u2212 CU": "+0.006 [-0.03, +0.05]"
+        },
+        "selected_universe_share_of_original": {
+          "assets": "8 / 40",
+          "assets_with_matched_history": 7,
+          "asset_days": 0.06543579929897189,
+          "A_trades": 0.04683038263849229
+        }
+      },
+      "net_results_selected_universe": [
+        {
+          "strategy": "RSI 1d",
+          "scenario": "identical 10+2",
+          "variant": "A",
+          "assets": 7,
+          "days": 974,
+          "trades": 82,
+          "mean_trade_bps": 615.5362178337697,
+          "ann_return": 0.27006688963386677,
+          "sharpe": 1.0384793559584446,
+          "sharpe CI": "[-0.34, +2.69]",
+          "max_dd": -0.3111341816779878
+        },
+        {
+          "strategy": "RSI 1d",
+          "scenario": "identical 10+2",
+          "variant": "B",
+          "assets": 7,
+          "days": 974,
+          "trades": 82,
+          "mean_trade_bps": 654.1872651913815,
+          "ann_return": 0.28695845704955536,
+          "sharpe": 1.078036450233189,
+          "sharpe CI": "[-0.32, +2.74]",
+          "max_dd": -0.3251168529647359
+        },
+        {
+          "strategy": "RSI 1d",
+          "scenario": "identical 10+2",
+          "variant": "C (selected)",
+          "assets": 7,
+          "days": 974,
+          "trades": 89,
+          "mean_trade_bps": 601.0868211142024,
+          "ann_return": 0.28471188566763483,
+          "sharpe": 1.0258785000570672,
+          "sharpe CI": "[-0.49, +2.72]",
+          "max_dd": -0.3293342306990046
+        },
+        {
+          "strategy": "RSI 1d",
+          "scenario": "identical 10+2",
+          "variant": "CU",
+          "assets": 7,
+          "days": 974,
+          "trades": 82,
+          "mean_trade_bps": 652.2383386216933,
+          "ann_return": 0.2861029074421812,
+          "sharpe": 1.0724992828297428,
+          "sharpe CI": "[-0.34, +2.74]",
+          "max_dd": -0.3333735945134231
+        },
+        {
+          "strategy": "RSI 1d",
+          "scenario": "OKX with X-Perps",
+          "variant": "A",
+          "assets": 7,
+          "days": 974,
+          "trades": 82,
+          "mean_trade_bps": 617.3144989920352,
+          "ann_return": 0.2708554208184406,
+          "sharpe": 1.0413652614732045,
+          "sharpe CI": "[-0.33, +2.69]",
+          "max_dd": -0.3108608918218043
+        },
+        {
+          "strategy": "RSI 1d",
+          "scenario": "OKX with X-Perps",
+          "variant": "B",
+          "assets": 7,
+          "days": 974,
+          "trades": 82,
+          "mean_trade_bps": 641.5152180829965,
+          "ann_return": 0.28138046564908037,
+          "sharpe": 1.0580593209889433,
+          "sharpe CI": "[-0.34, +2.72]",
+          "max_dd": -0.3270259372537194
+        },
+        {
+          "strategy": "RSI 1d",
+          "scenario": "OKX with X-Perps",
+          "variant": "C (selected)",
+          "assets": 7,
+          "days": 974,
+          "trades": 89,
+          "mean_trade_bps": 587.8339733129259,
+          "ann_return": 0.27831226703112033,
+          "sharpe": 1.003789733609465,
+          "sharpe CI": "[-0.52, +2.71]",
+          "max_dd": -0.3312667344684028
+        },
+        {
+          "strategy": "RSI 1d",
+          "scenario": "OKX with X-Perps",
+          "variant": "CU",
+          "assets": 7,
+          "days": 974,
+          "trades": 82,
+          "mean_trade_bps": 639.5573118961659,
+          "ann_return": 0.28052097412411936,
+          "sharpe": 1.052643014750285,
+          "sharpe CI": "[-0.36, +2.71]",
+          "max_dd": -0.3352783422195802
+        },
+        {
+          "strategy": "RSI 1d",
+          "scenario": "OKX without X-Perps",
+          "variant": "A",
+          "assets": 7,
+          "days": 974,
+          "trades": 82,
+          "mean_trade_bps": 617.3144989920352,
+          "ann_return": 0.2708554208184406,
+          "sharpe": 1.0413652614732045,
+          "sharpe CI": "[-0.33, +2.69]",
+          "max_dd": -0.3108608918218043
+        },
+        {
+          "strategy": "RSI 1d",
+          "scenario": "OKX without X-Perps",
+          "variant": "B",
+          "assets": 7,
+          "days": 974,
+          "trades": 82,
+          "mean_trade_bps": 589.8597745943003,
+          "ann_return": 0.2585711162531915,
+          "sharpe": 0.9733537243949651,
+          "sharpe CI": "[-0.46, +2.65]",
+          "max_dd": -0.3359886711376652
+        },
+        {
+          "strategy": "RSI 1d",
+          "scenario": "OKX without X-Perps",
+          "variant": "C (selected)",
+          "assets": 7,
+          "days": 974,
+          "trades": 89,
+          "mean_trade_bps": 536.3128672736042,
+          "ann_return": 0.2534563757543623,
+          "sharpe": 0.9154692796099748,
+          "sharpe CI": "[-0.67, +2.62]",
+          "max_dd": -0.33994316965962557
+        },
+        {
+          "strategy": "RSI 1d",
+          "scenario": "OKX without X-Perps",
+          "variant": "CU",
+          "assets": 7,
+          "days": 974,
+          "trades": 82,
+          "mean_trade_bps": 587.906768072602,
+          "ann_return": 0.25771377560792263,
+          "sharpe": 0.9682838769967502,
+          "sharpe CI": "[-0.47, +2.64]",
+          "max_dd": -0.34422042443944734
+        }
+      ],
+      "universe": [
+        {
+          "asset": "BTC",
+          "signal_instrument": "BTC-EUR",
+          "execution_instrument": "BTC-EUR",
+          "okx_listTime": "2023-11-21 04:11:00+00:00",
+          "median_book_cost_10k_bps": "0.98",
+          "traded_bar_share_last_365d": "1.0",
+          "in_matched_comparison": true
+        },
+        {
+          "asset": "ETH",
+          "signal_instrument": "ETH-EUR",
+          "execution_instrument": "ETH-EUR",
+          "okx_listTime": "2023-11-21 04:11:00+00:00",
+          "median_book_cost_10k_bps": "1.18",
+          "traded_bar_share_last_365d": "1.0",
+          "in_matched_comparison": true
+        },
+        {
+          "asset": "SOL",
+          "signal_instrument": "SOL-EUR",
+          "execution_instrument": "SOL-EUR",
+          "okx_listTime": "2023-11-21 04:11:00+00:00",
+          "median_book_cost_10k_bps": "4.63",
+          "traded_bar_share_last_365d": "1.0",
+          "in_matched_comparison": true
+        },
+        {
+          "asset": "XRP",
+          "signal_instrument": "XRP-EUR",
+          "execution_instrument": "XRP-EUR",
+          "okx_listTime": "2024-03-14 02:30:00+00:00",
+          "median_book_cost_10k_bps": "5.0",
+          "traded_bar_share_last_365d": "1.0",
+          "in_matched_comparison": true
+        },
+        {
+          "asset": "ADA",
+          "signal_instrument": "ADA-EUR",
+          "execution_instrument": "ADA-EUR",
+          "okx_listTime": "2023-11-21 04:11:00+00:00",
+          "median_book_cost_10k_bps": "20.87",
+          "traded_bar_share_last_365d": "1.0",
+          "in_matched_comparison": true
+        },
+        {
+          "asset": "DOGE",
+          "signal_instrument": "DOGE-EUR",
+          "execution_instrument": "DOGE-EUR",
+          "okx_listTime": "2023-11-21 04:11:00+00:00",
+          "median_book_cost_10k_bps": "12.51",
+          "traded_bar_share_last_365d": "1.0",
+          "in_matched_comparison": true
+        },
+        {
+          "asset": "LTC",
+          "signal_instrument": "LTC-EUR",
+          "execution_instrument": "LTC-EUR",
+          "okx_listTime": "2023-11-21 04:11:00+00:00",
+          "median_book_cost_10k_bps": "14.45",
+          "traded_bar_share_last_365d": "1.0",
+          "in_matched_comparison": true
+        },
+        {
+          "asset": "ZEC",
+          "signal_instrument": "ZEC-EUR",
+          "execution_instrument": "ZEC-EUR",
+          "okx_listTime": "2026-02-26 06:00:00+00:00",
+          "median_book_cost_10k_bps": "15.48",
+          "traded_bar_share_last_365d": "1.0",
+          "in_matched_comparison": false
+        }
+      ],
+      "excluded": {
+        "BNB": "median 10k book cost 169.3 bps > 25",
+        "AVAX": "median 10k book cost 44.3 bps > 25",
+        "BCH": "median 10k book cost 1106.5 bps > 25",
+        "DOT": "median 10k book cost 45.8 bps > 25",
+        "LINK": "median 10k book cost 35.4 bps > 25",
+        "UNI": "median 10k book cost 31.1 bps > 25",
+        "AAVE": "median 10k book cost 31.5 bps > 25",
+        "ATOM": "median 10k book cost 55.4 bps > 25",
+        "ETC": "10k order unfillable in most snapshots",
+        "FIL": "median 10k book cost 59.9 bps > 25",
+        "NEAR": "median 10k book cost 28.4 bps > 25",
+        "TRX": "median 10k book cost 29.4 bps > 25",
+        "XLM": "median 10k book cost 60.2 bps > 25",
+        "ALGO": "median 10k book cost 72.9 bps > 25",
+        "VET": "no live OKX VET-EUR book",
+        "THETA": "median 10k book cost 108.9 bps > 25",
+        "SAND": "median 10k book cost 454.7 bps > 25",
+        "MANA": "median 10k book cost 78.1 bps > 25",
+        "AXS": "median 10k book cost 104.0 bps > 25",
+        "ICP": "median 10k book cost 50.7 bps > 25",
+        "HBAR": "median 10k book cost 64.3 bps > 25",
+        "CRV": "median 10k book cost 49.4 bps > 25",
+        "GRT": "median 10k book cost 79.1 bps > 25",
+        "ENJ": "10k order unfillable in most snapshots",
+        "CHZ": "median 10k book cost 57.5 bps > 25",
+        "DASH": "10k order unfillable in most snapshots",
+        "XTZ": "median 10k book cost 160.5 bps > 25",
+        "COMP": "10k order unfillable in most snapshots",
+        "SNX": "median 10k book cost 64.4 bps > 25",
+        "IOTA": "10k order unfillable in most snapshots",
+        "ZIL": "10k order unfillable in most snapshots",
+        "QTUM": "10k order unfillable in most snapshots"
+      }
+    }
+  },
+  "schema_version": 2,
+  "transfer_study_all_strategies": {
+    "created_utc": "2026-11-27 20:50:20+00:00",
+    "scope": "historical transfer across exchanges over overlapping dates; not a meta-model transfer result",
+    "rule": "section 12 of the notebook: amended OKX-first signal rule, amended execution-book statistic, fill-hour-matched 10k book cost <= 25 bps, transfer verdict margin 0.10 Sharpe",
+    "timeframes": {
+      "donchian_breakout_continuation": {
+        "binance": "4h",
+        "okx": "4H"
+      },
+      "rsi_cross_above": {
+        "binance": "1d",
+        "okx": "1Dutc"
+      },
+      "tis_btc_momentum_confluence": {
+        "binance": "4h",
+        "okx": "4H"
+      },
+      "supertrend_regime_confluence": {
+        "binance": "4h",
+        "okx": "4H"
+      },
+      "obv_oscillator": {
+        "binance": "1d",
+        "okx": "1Dutc"
+      },
+      "connors_3day_high_low": {
+        "binance": "1d",
+        "okx": "1Dutc"
+      },
+      "nr7_inside_day_long": {
+        "binance": "1d",
+        "okx": "1Dutc"
+      },
+      "vwap_mean_reversion_2candle": {
+        "binance": "30m",
+        "okx": "30m"
+      },
+      "liquidity_sweep_vwap_reversal": {
+        "binance": "30m",
+        "okx": "30m"
+      },
+      "candle_breakout": {
+        "binance": "1h",
+        "okx": "1H"
+      }
+    },
+    "matching_tolerance_bars": {
+      "4h": 3,
+      "1d": 2,
+      "1h": 6,
+      "30m": 12
+    },
+    "provenance": {
+      "donchian_breakout_continuation": {
+        "label": "DONCHIAN",
+        "best_cell": "4h spot",
+        "verdict": "advance to paper-trading evaluation",
+        "next_action": "paper-trade the spot long/flat version on time_4h (pre-registered rules and stop criteria); evidence is exploratory (data reused by earlier research)",
+        "matches the given mapping": true,
+        "spot configuration tested here": "time_4h; long-only rules, no adaptation needed; fixed 10,000 notional per trade",
+        "source spot cell (dev): trades / Sharpe / eligible": "2748 / 1.35 / True",
+        "supporting evidence": "primary_strategy_evaluation.ipynb \u00a76.3 (recommendation table) and \u00a76.1 (cell table)"
+      },
+      "rsi_cross_above": {
+        "label": "RSI",
+        "best_cell": "1d spot",
+        "verdict": "advance to paper-trading evaluation",
+        "next_action": "paper-trade the spot long/flat version on time_1d (pre-registered rules and stop criteria); evidence is exploratory (data reused by earlier research)",
+        "matches the given mapping": true,
+        "spot configuration tested here": "time_1d; long-only rules, no adaptation needed; fixed 10,000 notional per trade",
+        "source spot cell (dev): trades / Sharpe / eligible": "1498 / 1.30 / True",
+        "supporting evidence": "primary_strategy_evaluation.ipynb \u00a76.3 (recommendation table) and \u00a76.1 (cell table)"
+      },
+      "tis_btc_momentum_confluence": {
+        "label": "TIS",
+        "best_cell": "4h dir",
+        "verdict": "retain for a targeted experiment",
+        "next_action": "directional checks pass on time_4h, targeted spot long/flat experiment on time_4h (spot Sharpe 1.11, fails: significant)",
+        "matches the given mapping": true,
+        "spot configuration tested here": "time_4h; long-only rules, no adaptation needed; fixed 10,000 notional per trade",
+        "source spot cell (dev): trades / Sharpe / eligible": "2285 / 1.11 / True",
+        "supporting evidence": "primary_strategy_evaluation.ipynb \u00a76.3 (recommendation table) and \u00a76.1 (cell table)"
+      },
+      "supertrend_regime_confluence": {
+        "label": "SUPERTREND",
+        "best_cell": "4h spot",
+        "verdict": "retain for a targeted experiment",
+        "next_action": "targeted spot experiment on time_4h (fails: significant, breadth, drawdown)",
+        "matches the given mapping": true,
+        "spot configuration tested here": "time_4h; spot_long_flat=True; fixed 10,000 notional per trade",
+        "source spot cell (dev): trades / Sharpe / eligible": "2647 / 0.70 / True",
+        "supporting evidence": "primary_strategy_evaluation.ipynb \u00a76.3 (recommendation table) and \u00a76.1 (cell table)"
+      },
+      "obv_oscillator": {
+        "label": "OBVOSC",
+        "best_cell": "1d dir",
+        "verdict": "retain for a targeted experiment",
+        "next_action": "directional checks pass on time_1d, carried by the long leg (long 1.12 vs short -0.22); targeted spot long/flat experiment on time_1d (spot Sharpe 0.95, fails: significant, drawdown)",
+        "matches the given mapping": true,
+        "spot configuration tested here": "time_1d; direction=long_flat; fixed 10,000 notional per trade",
+        "source spot cell (dev): trades / Sharpe / eligible": "1952 / 0.95 / True",
+        "supporting evidence": "primary_strategy_evaluation.ipynb \u00a76.3 (recommendation table) and \u00a76.1 (cell table)"
+      },
+      "connors_3day_high_low": {
+        "label": "CONNORS3D",
+        "best_cell": "1d spot",
+        "verdict": "deprioritize",
+        "next_action": "weak positive pockets only (not promising under the criteria); no further work planned",
+        "matches the given mapping": true,
+        "spot configuration tested here": "time_1d; long-only rules, no adaptation needed; fixed 10,000 notional per trade",
+        "source spot cell (dev): trades / Sharpe / eligible": "777 / 0.27 / True",
+        "supporting evidence": "primary_strategy_evaluation.ipynb \u00a76.3 (recommendation table) and \u00a76.1 (cell table)"
+      },
+      "nr7_inside_day_long": {
+        "label": "NR7ID",
+        "best_cell": "1d spot",
+        "verdict": "deprioritize",
+        "next_action": "drop from the paper-trading pipeline",
+        "matches the given mapping": true,
+        "spot configuration tested here": "time_1d; long-only rules, no adaptation needed; fixed 10,000 notional per trade",
+        "source spot cell (dev): trades / Sharpe / eligible": "1247 / -0.25 / True",
+        "supporting evidence": "primary_strategy_evaluation.ipynb \u00a76.3 (recommendation table) and \u00a76.1 (cell table)"
+      },
+      "vwap_mean_reversion_2candle": {
+        "label": "VWAPMR",
+        "best_cell": "30m dir",
+        "verdict": "deprioritize",
+        "next_action": "drop from the paper-trading pipeline",
+        "matches the given mapping": true,
+        "spot configuration tested here": "time_30m; direction=long_flat; fixed 10,000 notional per trade",
+        "source spot cell (dev): trades / Sharpe / eligible": "290 / -0.48 / False",
+        "supporting evidence": "primary_strategy_evaluation.ipynb \u00a76.3 (recommendation table) and \u00a76.1 (cell table)"
+      },
+      "liquidity_sweep_vwap_reversal": {
+        "label": "SWEEP",
+        "best_cell": "30m spot",
+        "verdict": "deprioritize",
+        "next_action": "drop from the paper-trading pipeline",
+        "matches the given mapping": true,
+        "spot configuration tested here": "time_30m; direction=long_flat; fixed 10,000 notional per trade",
+        "source spot cell (dev): trades / Sharpe / eligible": "1787 / -0.02 / True",
+        "supporting evidence": "primary_strategy_evaluation.ipynb \u00a76.3 (recommendation table) and \u00a76.1 (cell table)"
+      },
+      "candle_breakout": {
+        "label": "CANDLEBO",
+        "best_cell": "1h spot",
+        "verdict": "deprioritize",
+        "next_action": "drop from the paper-trading pipeline",
+        "matches the given mapping": true,
+        "spot configuration tested here": "time_1h; direction=long_flat; fixed 10,000 notional per trade",
+        "source spot cell (dev): trades / Sharpe / eligible": "38747 / -2.11 / True",
+        "supporting evidence": "primary_strategy_evaluation.ipynb \u00a76.3 (recommendation table) and \u00a76.1 (cell table)"
+      }
+    },
+    "strategies": {
+      "donchian_breakout_continuation": {
+        "strategy": "DONCHIAN 4h",
+        "original verdict": "advance to paper-trading evaluation",
+        "execution moves (B \u2212 A, EUR)": "identical costs +0.19 [+0.05, +0.33]: material improvement; venue costs (X-Perps) -0.66 [-0.99, -0.48]: material deterioration",
+        "signals move (C \u2212 B / CU \u2212 B, EUR)": "C -0.30 [-0.69, -0.02]: material deterioration; CU -0.06 [-0.17, +0.03]: no material improvement",
+        "same-quote check (USDT)": "B \u2212 A +0.01 [-0.06, +0.09]: equivalent (within \u00b10.10); C \u2212 B +0.01 [-0.15, +0.15]: insufficient evidence; 87% exact-bar entry signals",
+        "signal source (amended) [literal]": "OKX X-USDT [Binance X-USDT]",
+        "execution book": "OKX X-EUR (median cost over 11 assets: EUR 14.9, USDC 16.3 bps)",
+        "eligible universe": "8: BTC, ETH, SOL, XRP, ADA, DOGE, LTC, ZEC",
+        "transfer stability": "venue-sensitive",
+        "strategy quality": "positive on both venues (A 1.31, C 1.33 on USDT window)",
+        "net on the eligible universe, X-Perps": "CU 0.91 [-0.68, +2.35] vs A 0.99 (7 assets); B \u2212 A -0.09 [-0.23, +0.02]: no material improvement",
+        "main remaining uncertainty": "EUR-book signals differ (52% exact); fee tier (10 vs 35 bps)",
+        "implication for the next meta-labeling experiment": "the trades it would take (signals from OKX X-USDT) match Binance's entries on 79% of signals: a different trade set, so labels must come from the signalling venue (short OKX history) and the meta-model must be evaluated there; labels must include OKX EUR execution costs, which reverse the identical-cost gains",
+        "eligible": [
+          "BTC",
+          "ETH",
+          "SOL",
+          "XRP",
+          "ADA",
+          "DOGE",
+          "LTC",
+          "ZEC"
+        ],
+        "excluded": {
+          "BNB": "180 bps",
+          "AVAX": "43 bps",
+          "BCH": "500 bps",
+          "DOT": "45 bps",
+          "LINK": "32 bps",
+          "UNI": "34 bps",
+          "AAVE": "27 bps",
+          "ATOM": "56 bps",
+          "ETC": "500 bps",
+          "FIL": "59 bps",
+          "NEAR": "28 bps",
+          "TRX": "29 bps",
+          "XLM": "44 bps",
+          "ALGO": "59 bps",
+          "VET": "no live book",
+          "THETA": "178 bps",
+          "SAND": "457 bps",
+          "MANA": "80 bps",
+          "AXS": "230 bps",
+          "ICP": "48 bps",
+          "HBAR": "48 bps",
+          "CRV": "49 bps",
+          "GRT": "74 bps",
+          "ENJ": "500 bps",
+          "CHZ": "57 bps",
+          "DASH": "500 bps",
+          "XTZ": "150 bps",
+          "COMP": "500 bps",
+          "SNX": "64 bps",
+          "IOTA": "500 bps",
+          "ZIL": "500 bps",
+          "QTUM": "500 bps"
+        },
+        "signal_source_amended": "OKX X-USDT",
+        "signal_source_literal": "Binance X-USDT",
+        "execution_book": "OKX X-EUR",
+        "execution_book_costs_bps": {
+          "EUR": 14.906382173805406,
+          "USDC": 16.251179946261992
+        },
+        "pairs_eur": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.1929728489222915,
+            "CI low": 0.048555657232339226,
+            "CI high": 0.33081526727077637,
+            "verdict": "material improvement"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": -0.3044265664341075,
+            "CI low": -0.6906317839820219,
+            "CI high": -0.017190680134085583,
+            "verdict": "material deterioration"
+          },
+          "CU \u2212 B": {
+            "\u0394 Sharpe": -0.06285038362366535,
+            "CI low": -0.17467058438819416,
+            "CI high": 0.029662679813858887,
+            "verdict": "no material improvement"
+          },
+          "C \u2212 CU": {
+            "\u0394 Sharpe": -0.24157618281044213,
+            "CI low": -0.6467829766087153,
+            "CI high": 0.07349403864754162,
+            "verdict": "no material improvement"
+          }
+        },
+        "pairs_usdt": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.01109973503300421,
+            "CI low": -0.06194999276779115,
+            "CI high": 0.09040707161240687,
+            "verdict": "equivalent (within \u00b10.10)"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": 0.010776452315149676,
+            "CI low": -0.15069239457839836,
+            "CI high": 0.1518404169551641,
+            "verdict": "insufficient evidence"
+          }
+        },
+        "signal_agreement": {
+          "usdt_exact": 0.8673398328690808,
+          "eur": {
+            "events": 2459,
+            "exact": 0.5176901179341196,
+            "within tolerance": 0.5457503050020334,
+            "delayed": 0.028060187067913786,
+            "Binance first": 51,
+            "OKX first": 18,
+            "Binance only": 0.06791378609190728,
+            "OKX only": 0.37291581943879626,
+            "OKX: no bar": 0,
+            "OKX: bar without trades": 33,
+            "Binance: no bar": 0,
+            "Binance: bar without trades": 0
+          },
+          "selected_source_vs_binance_entries": 0.7892095357590966
+        },
+        "net_eligible_universe_xperps": {
+          "selected": {
+            "sharpe": 0.9071446486485435,
+            "sharpe_lo": -0.6848818646803412,
+            "sharpe_hi": 2.3476768023627734,
+            "assets": 7
+          },
+          "A": {
+            "sharpe": 0.9907868119416199,
+            "assets": 7
+          },
+          "pairs": {
+            "B \u2212 A": {
+              "\u0394 Sharpe": -0.09356404433046361,
+              "CI low": -0.22768856022453313,
+              "CI high": 0.020479649744694246,
+              "verdict": "no material improvement"
+            },
+            "CU \u2212 A": {
+              "\u0394 Sharpe": -0.08364216329307639,
+              "CI low": -0.28128526284219507,
+              "CI high": 0.07752748472092873,
+              "verdict": "no material improvement"
+            }
+          }
+        }
+      },
+      "rsi_cross_above": {
+        "strategy": "RSI 1d",
+        "original verdict": "advance to paper-trading evaluation",
+        "execution moves (B \u2212 A, EUR)": "identical costs +0.07 [+0.00, +0.16]: improvement; venue costs (X-Perps) -0.19 [-0.48, -0.09]: material deterioration",
+        "signals move (C \u2212 B / CU \u2212 B, EUR)": "C -0.01 [-0.35, +0.09]: no material improvement; CU +0.00 [-0.02, +0.05]: equivalent (within \u00b10.10)",
+        "same-quote check (USDT)": "B \u2212 A +0.01 [-0.02, +0.05]: equivalent (within \u00b10.10); C \u2212 B +0.00 [-0.07, +0.07]: equivalent (within \u00b10.10); 96% exact-bar entry signals",
+        "signal source (amended) [literal]": "OKX X-EUR [OKX X-EUR]",
+        "execution book": "OKX X-EUR (median cost over 12 assets: EUR 15.1, USDC 17.7 bps)",
+        "eligible universe": "8: BTC, ETH, SOL, XRP, ADA, DOGE, LTC, ZEC",
+        "transfer stability": "venue-sensitive",
+        "strategy quality": "positive on both venues (A 0.80, C 0.81 on USDT window)",
+        "net on the eligible universe, X-Perps": "C 1.00 [-0.52, +2.71] vs A 1.04 (7 assets); B \u2212 A +0.02 [-0.04, +0.05]: equivalent (within \u00b10.10)",
+        "main remaining uncertainty": "EUR-book signals differ (59% exact); fee tier (10 vs 35 bps)",
+        "implication for the next meta-labeling experiment": "the trades it would take (signals from OKX X-EUR) match Binance's entries on 59% of signals: a different trade set, so labels must come from the signalling venue (short OKX history) and the meta-model must be evaluated there; labels must include OKX EUR execution costs, which reverse the identical-cost gains",
+        "eligible": [
+          "BTC",
+          "ETH",
+          "SOL",
+          "XRP",
+          "ADA",
+          "DOGE",
+          "LTC",
+          "ZEC"
+        ],
+        "excluded": {
+          "BNB": "168 bps",
+          "AVAX": "47 bps",
+          "BCH": "500 bps",
+          "DOT": "46 bps",
+          "LINK": "30 bps",
+          "UNI": "40 bps",
+          "AAVE": "25 bps",
+          "ATOM": "58 bps",
+          "ETC": "500 bps",
+          "FIL": "50 bps",
+          "NEAR": "33 bps",
+          "TRX": "30 bps",
+          "XLM": "44 bps",
+          "ALGO": "57 bps",
+          "VET": "no live book",
+          "THETA": "126 bps",
+          "SAND": "500 bps",
+          "MANA": "71 bps",
+          "AXS": "229 bps",
+          "ICP": "49 bps",
+          "HBAR": "44 bps",
+          "CRV": "55 bps",
+          "GRT": "69 bps",
+          "ENJ": "500 bps",
+          "CHZ": "58 bps",
+          "DASH": "500 bps",
+          "XTZ": "110 bps",
+          "COMP": "500 bps",
+          "SNX": "62 bps",
+          "IOTA": "500 bps",
+          "ZIL": "500 bps",
+          "QTUM": "500 bps"
+        },
+        "signal_source_amended": "OKX X-EUR",
+        "signal_source_literal": "OKX X-EUR",
+        "execution_book": "OKX X-EUR",
+        "execution_book_costs_bps": {
+          "EUR": 15.12908054186343,
+          "USDC": 17.684056010097287
+        },
+        "pairs_eur": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.0690178372760547,
+            "CI low": 0.0005949598553488603,
+            "CI high": 0.1634499733000782,
+            "verdict": "improvement"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": -0.00589141812537608,
+            "CI low": -0.35036330418963935,
+            "CI high": 0.09488667642912872,
+            "verdict": "no material improvement"
+          },
+          "CU \u2212 B": {
+            "\u0394 Sharpe": 0.00353458239423865,
+            "CI low": -0.020627577262467008,
+            "CI high": 0.05472943465828588,
+            "verdict": "equivalent (within \u00b10.10)"
+          },
+          "C \u2212 CU": {
+            "\u0394 Sharpe": -0.00942600051961473,
+            "CI low": -0.3651005956578801,
+            "CI high": 0.09756346096915114,
+            "verdict": "no material improvement"
+          }
+        },
+        "pairs_usdt": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.010431872293199529,
+            "CI low": -0.01584349817230234,
+            "CI high": 0.05425877925132814,
+            "verdict": "equivalent (within \u00b10.10)"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": 0.002947445359917422,
+            "CI low": -0.06796468211726163,
+            "CI high": 0.06650115538835556,
+            "verdict": "equivalent (within \u00b10.10)"
+          }
+        },
+        "signal_agreement": {
+          "usdt_exact": 0.96,
+          "eur": {
+            "events": 389,
+            "exact": 0.5938303341902313,
+            "within tolerance": 0.7275064267352185,
+            "delayed": 0.13367609254498714,
+            "Binance first": 22,
+            "OKX first": 30,
+            "Binance only": 0.11568123393316196,
+            "OKX only": 0.15681233933161953,
+            "OKX: no bar": 0,
+            "OKX: bar without trades": 0,
+            "Binance: no bar": 0,
+            "Binance: bar without trades": 0
+          },
+          "selected_source_vs_binance_entries": 0.5938303341902313
+        },
+        "net_eligible_universe_xperps": {
+          "selected": {
+            "sharpe": 1.0037901160025193,
+            "sharpe_lo": -0.5225063111622742,
+            "sharpe_hi": 2.7061382122107416,
+            "assets": 7
+          },
+          "A": {
+            "sharpe": 1.041324665175091,
+            "assets": 7
+          },
+          "pairs": {
+            "B \u2212 A": {
+              "\u0394 Sharpe": 0.01671082411563929,
+              "CI low": -0.03564875563312787,
+              "CI high": 0.05074190170020996,
+              "verdict": "equivalent (within \u00b10.10)"
+            },
+            "C \u2212 A": {
+              "\u0394 Sharpe": -0.037534549172571596,
+              "CI low": -0.3339453872301902,
+              "CI high": 0.08961887440176478,
+              "verdict": "no material improvement"
+            }
+          }
+        }
+      },
+      "tis_btc_momentum_confluence": {
+        "strategy": "TIS 4h",
+        "original verdict": "retain for a targeted experiment",
+        "execution moves (B \u2212 A, EUR)": "identical costs +0.30 [+0.17, +0.51]: material improvement; venue costs (X-Perps) -0.29 [-0.62, -0.11]: material deterioration",
+        "signals move (C \u2212 B / CU \u2212 B, EUR)": "C -0.47 [-0.97, +0.19]: insufficient evidence; CU +0.02 [-0.04, +0.10]: equivalent (within \u00b10.10)",
+        "same-quote check (USDT)": "B \u2212 A +0.01 [-0.08, +0.09]: equivalent (within \u00b10.10); C \u2212 B -0.04 [-0.23, +0.09]: no material improvement; 85% exact-bar entry signals",
+        "signal source (amended) [literal]": "OKX X-EUR [OKX X-EUR]",
+        "execution book": "OKX X-EUR (median cost over 11 assets: EUR 14.9, USDC 16.2 bps)",
+        "eligible universe": "8: BTC, ETH, SOL, XRP, ADA, DOGE, LTC, ZEC",
+        "transfer stability": "venue-sensitive",
+        "strategy quality": "positive on both venues (A 0.84, C 0.81 on USDT window)",
+        "net on the eligible universe, X-Perps": "C 1.00 [-0.86, +2.70] vs A 1.08 (7 assets); B \u2212 A +0.06 [-0.04, +0.16]: no material deterioration",
+        "main remaining uncertainty": "EUR overlap too short to resolve \u00b10.10; EUR-book signals differ (39% exact); intrabar order of stops/targets from OHLC; fee tier (10 vs 35 bps)",
+        "implication for the next meta-labeling experiment": "the trades it would take (signals from OKX X-EUR) match Binance's entries on 32% of signals: a different trade set, so labels must come from the signalling venue (short OKX history) and the meta-model must be evaluated there; labels must include OKX EUR execution costs, which reverse the identical-cost gains",
+        "eligible": [
+          "BTC",
+          "ETH",
+          "SOL",
+          "XRP",
+          "ADA",
+          "DOGE",
+          "LTC",
+          "ZEC"
+        ],
+        "excluded": {
+          "BNB": "178 bps",
+          "AVAX": "44 bps",
+          "BCH": "500 bps",
+          "DOT": "46 bps",
+          "LINK": "31 bps",
+          "UNI": "35 bps",
+          "AAVE": "27 bps",
+          "ATOM": "56 bps",
+          "ETC": "500 bps",
+          "FIL": "58 bps",
+          "NEAR": "29 bps",
+          "TRX": "29 bps",
+          "XLM": "44 bps",
+          "ALGO": "59 bps",
+          "VET": "no live book",
+          "THETA": "186 bps",
+          "SAND": "461 bps",
+          "MANA": "81 bps",
+          "AXS": "239 bps",
+          "ICP": "48 bps",
+          "HBAR": "48 bps",
+          "CRV": "50 bps",
+          "GRT": "75 bps",
+          "ENJ": "500 bps",
+          "CHZ": "57 bps",
+          "DASH": "500 bps",
+          "XTZ": "151 bps",
+          "COMP": "500 bps",
+          "SNX": "64 bps",
+          "IOTA": "500 bps",
+          "ZIL": "500 bps",
+          "QTUM": "500 bps"
+        },
+        "signal_source_amended": "OKX X-EUR",
+        "signal_source_literal": "OKX X-EUR",
+        "execution_book": "OKX X-EUR",
+        "execution_book_costs_bps": {
+          "EUR": 14.862572832949583,
+          "USDC": 16.241732480487634
+        },
+        "pairs_eur": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.30270294423547783,
+            "CI low": 0.1670725299960565,
+            "CI high": 0.5145021673644536,
+            "verdict": "material improvement"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": -0.47363017656961737,
+            "CI low": -0.9691357114694696,
+            "CI high": 0.18769322875476038,
+            "verdict": "insufficient evidence"
+          },
+          "CU \u2212 B": {
+            "\u0394 Sharpe": 0.02147801453521847,
+            "CI low": -0.03983522988731579,
+            "CI high": 0.09670516696601618,
+            "verdict": "equivalent (within \u00b10.10)"
+          },
+          "C \u2212 CU": {
+            "\u0394 Sharpe": -0.49510819110483584,
+            "CI low": -0.9873977550422812,
+            "CI high": 0.1629794125144554,
+            "verdict": "insufficient evidence"
+          }
+        },
+        "pairs_usdt": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.011232701974824955,
+            "CI low": -0.07656130281111438,
+            "CI high": 0.0947444277554873,
+            "verdict": "equivalent (within \u00b10.10)"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": -0.03665555363582951,
+            "CI low": -0.228399108958843,
+            "CI high": 0.09166341233018115,
+            "verdict": "no material improvement"
+          }
+        },
+        "signal_agreement": {
+          "usdt_exact": 0.853685218104745,
+          "eur": {
+            "events": 2295,
+            "exact": 0.3934640522875817,
+            "within tolerance": 0.4056644880174292,
+            "delayed": 0.012200435729847494,
+            "Binance first": 17,
+            "OKX first": 11,
+            "Binance only": 0.3137254901960784,
+            "OKX only": 0.18257080610021786,
+            "OKX: no bar": 0,
+            "OKX: bar without trades": 225,
+            "Binance: no bar": 0,
+            "Binance: bar without trades": 0
+          },
+          "selected_source_vs_binance_entries": 0.32281553398058255
+        },
+        "net_eligible_universe_xperps": {
+          "selected": {
+            "sharpe": 0.9957191588388628,
+            "sharpe_lo": -0.8559052625871063,
+            "sharpe_hi": 2.7041450036227426,
+            "assets": 7
+          },
+          "A": {
+            "sharpe": 1.0780771690755426,
+            "assets": 7
+          },
+          "pairs": {
+            "B \u2212 A": {
+              "\u0394 Sharpe": 0.05510920513197104,
+              "CI low": -0.04163543180977823,
+              "CI high": 0.16027349473158142,
+              "verdict": "no material deterioration"
+            },
+            "C \u2212 A": {
+              "\u0394 Sharpe": -0.08235801023667988,
+              "CI low": -0.467500122301666,
+              "CI high": 0.19938157905794188,
+              "verdict": "insufficient evidence"
+            }
+          }
+        }
+      },
+      "supertrend_regime_confluence": {
+        "strategy": "SUPERTREND 4h",
+        "original verdict": "retain for a targeted experiment",
+        "execution moves (B \u2212 A, EUR)": "identical costs +0.26 [+0.05, +0.51]: material improvement; venue costs (X-Perps) -0.33 [-0.54, -0.10]: material deterioration",
+        "signals move (C \u2212 B / CU \u2212 B, EUR)": "C -0.45 [-0.89, -0.01]: material deterioration; CU -0.18 [-0.42, +0.05]: no material improvement",
+        "same-quote check (USDT)": "B \u2212 A +0.03 [-0.07, +0.15]: no material deterioration; C \u2212 B -0.13 [-0.27, +0.02]: no material improvement; 73% exact-bar entry signals",
+        "signal source (amended) [literal]": "OKX X-USDT [Binance X-USDT]",
+        "execution book": "OKX X-EUR (median cost over 11 assets: EUR 14.8, USDC 16.4 bps)",
+        "eligible universe": "8: BTC, ETH, SOL, XRP, ADA, DOGE, LTC, ZEC",
+        "transfer stability": "venue-sensitive",
+        "strategy quality": "weak / mixed (A 0.51, C 0.41 on USDT window)",
+        "net on the eligible universe, X-Perps": "CU 0.26 [-1.08, +1.74] vs A 0.19 (7 assets); B \u2212 A +0.09 [-0.12, +0.36]: insufficient evidence",
+        "main remaining uncertainty": "EUR-book signals differ (24% exact); intrabar order of stops/targets from OHLC; fee tier (10 vs 35 bps)",
+        "implication for the next meta-labeling experiment": "the trades it would take (signals from OKX X-USDT) match Binance's entries on 66% of signals: a different trade set, so labels must come from the signalling venue (short OKX history) and the meta-model must be evaluated there; labels must include OKX EUR execution costs, which reverse the identical-cost gains",
+        "eligible": [
+          "BTC",
+          "ETH",
+          "SOL",
+          "XRP",
+          "ADA",
+          "DOGE",
+          "LTC",
+          "ZEC"
+        ],
+        "excluded": {
+          "BNB": "183 bps",
+          "AVAX": "43 bps",
+          "BCH": "500 bps",
+          "DOT": "45 bps",
+          "LINK": "31 bps",
+          "UNI": "34 bps",
+          "AAVE": "27 bps",
+          "ATOM": "56 bps",
+          "ETC": "500 bps",
+          "FIL": "60 bps",
+          "NEAR": "28 bps",
+          "TRX": "30 bps",
+          "XLM": "44 bps",
+          "ALGO": "58 bps",
+          "VET": "no live book",
+          "THETA": "210 bps",
+          "SAND": "457 bps",
+          "MANA": "85 bps",
+          "AXS": "209 bps",
+          "ICP": "47 bps",
+          "HBAR": "49 bps",
+          "CRV": "50 bps",
+          "GRT": "75 bps",
+          "ENJ": "500 bps",
+          "CHZ": "56 bps",
+          "DASH": "500 bps",
+          "XTZ": "149 bps",
+          "COMP": "500 bps",
+          "SNX": "65 bps",
+          "IOTA": "500 bps",
+          "ZIL": "500 bps",
+          "QTUM": "500 bps"
+        },
+        "signal_source_amended": "OKX X-USDT",
+        "signal_source_literal": "Binance X-USDT",
+        "execution_book": "OKX X-EUR",
+        "execution_book_costs_bps": {
+          "EUR": 14.834044727238972,
+          "USDC": 16.38131497430559
+        },
+        "pairs_eur": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.2640017924423473,
+            "CI low": 0.05128481685731726,
+            "CI high": 0.5058953765771289,
+            "verdict": "material improvement"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": -0.44773814545004537,
+            "CI low": -0.8854142859970195,
+            "CI high": -0.011844586925080834,
+            "verdict": "material deterioration"
+          },
+          "CU \u2212 B": {
+            "\u0394 Sharpe": -0.18245622727386945,
+            "CI low": -0.4150396888896735,
+            "CI high": 0.04788237254434761,
+            "verdict": "no material improvement"
+          },
+          "C \u2212 CU": {
+            "\u0394 Sharpe": -0.2652819181761759,
+            "CI low": -0.7437303662451522,
+            "CI high": 0.18470901446762095,
+            "verdict": "insufficient evidence"
+          }
+        },
+        "pairs_usdt": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.027170005593662006,
+            "CI low": -0.07310479695541258,
+            "CI high": 0.14528521648272144,
+            "verdict": "no material deterioration"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": -0.12884274266488982,
+            "CI low": -0.27324657370679456,
+            "CI high": 0.017533047479133985,
+            "verdict": "no material improvement"
+          }
+        },
+        "signal_agreement": {
+          "usdt_exact": 0.7323807217243885,
+          "eur": {
+            "events": 1596,
+            "exact": 0.2362155388471178,
+            "within tolerance": 0.30388471177944865,
+            "delayed": 0.06766917293233082,
+            "Binance first": 22,
+            "OKX first": 86,
+            "Binance only": 0.3433583959899749,
+            "OKX only": 0.29949874686716793,
+            "OKX: no bar": 0,
+            "OKX: bar without trades": 85,
+            "Binance: no bar": 0,
+            "Binance: bar without trades": 0
+          },
+          "selected_source_vs_binance_entries": 0.6633635334088335
+        },
+        "net_eligible_universe_xperps": {
+          "selected": {
+            "sharpe": 0.26180148859927865,
+            "sharpe_lo": -1.0792022576056566,
+            "sharpe_hi": 1.7443577811656106,
+            "assets": 7
+          },
+          "A": {
+            "sharpe": 0.1899132956173046,
+            "assets": 7
+          },
+          "pairs": {
+            "B \u2212 A": {
+              "\u0394 Sharpe": 0.0893679672576995,
+              "CI low": -0.12457742040070102,
+              "CI high": 0.3556300040946458,
+              "verdict": "insufficient evidence"
+            },
+            "CU \u2212 A": {
+              "\u0394 Sharpe": 0.07188819298197405,
+              "CI low": -0.2534980284142997,
+              "CI high": 0.4594678559042292,
+              "verdict": "insufficient evidence"
+            }
+          }
+        }
+      },
+      "obv_oscillator": {
+        "strategy": "OBVOSC 1d",
+        "original verdict": "retain for a targeted experiment",
+        "execution moves (B \u2212 A, EUR)": "identical costs +0.09 [-0.04, +0.19]: no material deterioration; venue costs (X-Perps) -0.16 [-0.39, -0.03]: material deterioration",
+        "signals move (C \u2212 B / CU \u2212 B, EUR)": "C -0.28 [-0.69, +0.10]: no material improvement; CU -0.03 [-0.16, +0.10]: no material improvement",
+        "same-quote check (USDT)": "B \u2212 A -0.03 [-0.09, +0.02]: equivalent (within \u00b10.10); C \u2212 B +0.07 [-0.04, +0.18]: no material deterioration; 25% exact-bar entry signals",
+        "signal source (amended) [literal]": "OKX X-EUR [OKX X-EUR]",
+        "execution book": "OKX X-EUR (median cost over 12 assets: EUR 15.1, USDC 17.7 bps)",
+        "eligible universe": "8: BTC, ETH, SOL, XRP, ADA, DOGE, LTC, ZEC",
+        "transfer stability": "signals differ, no performance change detected",
+        "strategy quality": "positive on both venues (A 0.73, C 0.78 on USDT window)",
+        "net on the eligible universe, X-Perps": "C 0.32 [-1.38, +2.04] vs A 0.62 (7 assets); B \u2212 A +0.03 [-0.10, +0.13]: no material deterioration",
+        "main remaining uncertainty": "EUR-book signals differ (8% exact); fee tier (10 vs 35 bps)",
+        "implication for the next meta-labeling experiment": "the trades it would take (signals from OKX X-EUR) match Binance's entries on 8% of signals: a different trade set, so labels must come from the signalling venue (short OKX history) and the meta-model must be evaluated there; labels must include OKX EUR execution costs, which reverse the identical-cost gains",
+        "eligible": [
+          "BTC",
+          "ETH",
+          "SOL",
+          "XRP",
+          "ADA",
+          "DOGE",
+          "LTC",
+          "ZEC"
+        ],
+        "excluded": {
+          "BNB": "168 bps",
+          "AVAX": "47 bps",
+          "BCH": "500 bps",
+          "DOT": "46 bps",
+          "LINK": "30 bps",
+          "UNI": "40 bps",
+          "AAVE": "25 bps",
+          "ATOM": "58 bps",
+          "ETC": "500 bps",
+          "FIL": "50 bps",
+          "NEAR": "33 bps",
+          "TRX": "30 bps",
+          "XLM": "44 bps",
+          "ALGO": "57 bps",
+          "VET": "no live book",
+          "THETA": "126 bps",
+          "SAND": "500 bps",
+          "MANA": "71 bps",
+          "AXS": "229 bps",
+          "ICP": "49 bps",
+          "HBAR": "44 bps",
+          "CRV": "55 bps",
+          "GRT": "69 bps",
+          "ENJ": "500 bps",
+          "CHZ": "58 bps",
+          "DASH": "500 bps",
+          "XTZ": "110 bps",
+          "COMP": "500 bps",
+          "SNX": "62 bps",
+          "IOTA": "500 bps",
+          "ZIL": "500 bps",
+          "QTUM": "500 bps"
+        },
+        "signal_source_amended": "OKX X-EUR",
+        "signal_source_literal": "OKX X-EUR",
+        "execution_book": "OKX X-EUR",
+        "execution_book_costs_bps": {
+          "EUR": 15.12908054186343,
+          "USDC": 17.684056010097287
+        },
+        "pairs_eur": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.08652960366156026,
+            "CI low": -0.03678902733446928,
+            "CI high": 0.1938499807333742,
+            "verdict": "no material deterioration"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": -0.27863043142958266,
+            "CI low": -0.6894069625327454,
+            "CI high": 0.09929505164284246,
+            "verdict": "no material improvement"
+          },
+          "CU \u2212 B": {
+            "\u0394 Sharpe": -0.02921430905251532,
+            "CI low": -0.16383849756062277,
+            "CI high": 0.09644060215138908,
+            "verdict": "no material improvement"
+          },
+          "C \u2212 CU": {
+            "\u0394 Sharpe": -0.2494161223770673,
+            "CI low": -0.609769789394024,
+            "CI high": 0.05693900858869171,
+            "verdict": "no material improvement"
+          }
+        },
+        "pairs_usdt": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": -0.02508774714547979,
+            "CI low": -0.09338014369743546,
+            "CI high": 0.016859805281921297,
+            "verdict": "equivalent (within \u00b10.10)"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": 0.07068301454223747,
+            "CI low": -0.04209325206885971,
+            "CI high": 0.1825277035860488,
+            "verdict": "no material deterioration"
+          }
+        },
+        "signal_agreement": {
+          "usdt_exact": 0.24678972712680577,
+          "eur": {
+            "events": 975,
+            "exact": 0.07692307692307693,
+            "within tolerance": 0.21333333333333335,
+            "delayed": 0.13641025641025642,
+            "Binance first": 76,
+            "OKX first": 57,
+            "Binance only": 0.37538461538461537,
+            "OKX only": 0.39897435897435896,
+            "OKX: no bar": 0,
+            "OKX: bar without trades": 12,
+            "Binance: no bar": 0,
+            "Binance: bar without trades": 0
+          },
+          "selected_source_vs_binance_entries": 0.07692307692307693
+        },
+        "net_eligible_universe_xperps": {
+          "selected": {
+            "sharpe": 0.31577532636851025,
+            "sharpe_lo": -1.3847640323482862,
+            "sharpe_hi": 2.0416925937204544,
+            "assets": 7
+          },
+          "A": {
+            "sharpe": 0.6218320769005579,
+            "assets": 7
+          },
+          "pairs": {
+            "B \u2212 A": {
+              "\u0394 Sharpe": 0.02508838562308857,
+              "CI low": -0.09602839681209822,
+              "CI high": 0.12730238929617466,
+              "verdict": "no material deterioration"
+            },
+            "C \u2212 A": {
+              "\u0394 Sharpe": -0.3060567505320476,
+              "CI low": -0.6772167719388854,
+              "CI high": 0.10133372457225885,
+              "verdict": "insufficient evidence"
+            }
+          }
+        }
+      },
+      "connors_3day_high_low": {
+        "strategy": "CONNORS3D 1d",
+        "original verdict": "deprioritize",
+        "execution moves (B \u2212 A, EUR)": "identical costs +0.01 [-0.12, +0.12]: insufficient evidence; venue costs (X-Perps) -0.39 [-0.69, -0.22]: material deterioration",
+        "signals move (C \u2212 B / CU \u2212 B, EUR)": "C +0.26 [-0.27, +0.63]: insufficient evidence; CU +0.04 [-0.08, +0.11]: no material deterioration",
+        "same-quote check (USDT)": "B \u2212 A +0.00 [-0.00, +0.01]: equivalent (within \u00b10.10); C \u2212 B -0.02 [-0.09, +0.02]: equivalent (within \u00b10.10); 88% exact-bar entry signals",
+        "signal source (amended) [literal]": "OKX X-EUR [OKX X-EUR]",
+        "execution book": "OKX X-EUR (median cost over 12 assets: EUR 15.1, USDC 17.7 bps)",
+        "eligible universe": "8: BTC, ETH, SOL, XRP, ADA, DOGE, LTC, ZEC",
+        "transfer stability": "insufficient evidence",
+        "strategy quality": "weak / mixed (A 0.24, C 0.22 on USDT window)",
+        "net on the eligible universe, X-Perps": "C -0.00 [-0.83, +1.00] vs A 0.21 (7 assets); B \u2212 A +0.01 [-0.10, +0.17]: insufficient evidence",
+        "main remaining uncertainty": "EUR overlap too short to resolve \u00b10.10; EUR-book signals differ (58% exact); fee tier (10 vs 35 bps)",
+        "implication for the next meta-labeling experiment": "low priority: weak on both venues and deprioritized; meta-labeling cannot be judged on transfer alone",
+        "eligible": [
+          "BTC",
+          "ETH",
+          "SOL",
+          "XRP",
+          "ADA",
+          "DOGE",
+          "LTC",
+          "ZEC"
+        ],
+        "excluded": {
+          "BNB": "168 bps",
+          "AVAX": "47 bps",
+          "BCH": "500 bps",
+          "DOT": "46 bps",
+          "LINK": "30 bps",
+          "UNI": "40 bps",
+          "AAVE": "25 bps",
+          "ATOM": "58 bps",
+          "ETC": "500 bps",
+          "FIL": "50 bps",
+          "NEAR": "33 bps",
+          "TRX": "30 bps",
+          "XLM": "44 bps",
+          "ALGO": "57 bps",
+          "VET": "no live book",
+          "THETA": "126 bps",
+          "SAND": "500 bps",
+          "MANA": "71 bps",
+          "AXS": "229 bps",
+          "ICP": "49 bps",
+          "HBAR": "44 bps",
+          "CRV": "55 bps",
+          "GRT": "69 bps",
+          "ENJ": "500 bps",
+          "CHZ": "58 bps",
+          "DASH": "500 bps",
+          "XTZ": "110 bps",
+          "COMP": "500 bps",
+          "SNX": "62 bps",
+          "IOTA": "500 bps",
+          "ZIL": "500 bps",
+          "QTUM": "500 bps"
+        },
+        "signal_source_amended": "OKX X-EUR",
+        "signal_source_literal": "OKX X-EUR",
+        "execution_book": "OKX X-EUR",
+        "execution_book_costs_bps": {
+          "EUR": 15.12908054186343,
+          "USDC": 17.684056010097287
+        },
+        "pairs_eur": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.010183505924643607,
+            "CI low": -0.11831678647279477,
+            "CI high": 0.11606685238556941,
+            "verdict": "insufficient evidence"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": 0.2573383562792571,
+            "CI low": -0.26593760088210433,
+            "CI high": 0.633098544821937,
+            "verdict": "insufficient evidence"
+          },
+          "CU \u2212 B": {
+            "\u0394 Sharpe": 0.039211710464702065,
+            "CI low": -0.07639561539190932,
+            "CI high": 0.10983465831052958,
+            "verdict": "no material deterioration"
+          },
+          "C \u2212 CU": {
+            "\u0394 Sharpe": 0.21812664581455504,
+            "CI low": -0.2433955821481241,
+            "CI high": 0.560449537654383,
+            "verdict": "insufficient evidence"
+          }
+        },
+        "pairs_usdt": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.00277015742735065,
+            "CI low": -0.0002832397217754605,
+            "CI high": 0.007835400210789547,
+            "verdict": "equivalent (within \u00b10.10)"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": -0.021339685298660482,
+            "CI low": -0.0924999241061587,
+            "CI high": 0.02466700200608635,
+            "verdict": "equivalent (within \u00b10.10)"
+          }
+        },
+        "signal_agreement": {
+          "usdt_exact": 0.8791469194312796,
+          "eur": {
+            "events": 497,
+            "exact": 0.5774647887323944,
+            "within tolerance": 0.5835010060362174,
+            "delayed": 0.006036217303822937,
+            "Binance first": 2,
+            "OKX first": 1,
+            "Binance only": 0.2676056338028169,
+            "OKX only": 0.1227364185110664,
+            "OKX: no bar": 0,
+            "OKX: bar without trades": 13,
+            "Binance: no bar": 0,
+            "Binance: bar without trades": 0
+          },
+          "selected_source_vs_binance_entries": 0.5688073394495413
+        },
+        "net_eligible_universe_xperps": {
+          "selected": {
+            "sharpe": -0.002159322122732759,
+            "sharpe_lo": -0.8344796410394665,
+            "sharpe_hi": 1.0007518287661932,
+            "assets": 7
+          },
+          "A": {
+            "sharpe": 0.20651616738439074,
+            "assets": 7
+          },
+          "pairs": {
+            "B \u2212 A": {
+              "\u0394 Sharpe": 0.00867404386338852,
+              "CI low": -0.10419144570620462,
+              "CI high": 0.16512996071038663,
+              "verdict": "insufficient evidence"
+            },
+            "C \u2212 A": {
+              "\u0394 Sharpe": -0.2086754895071235,
+              "CI low": -0.8816932553014533,
+              "CI high": 0.2958494668446208,
+              "verdict": "insufficient evidence"
+            }
+          }
+        }
+      },
+      "nr7_inside_day_long": {
+        "strategy": "NR7ID 1d",
+        "original verdict": "deprioritize",
+        "execution moves (B \u2212 A, EUR)": "identical costs +0.10 [-0.22, +0.44]: insufficient evidence; venue costs (X-Perps) -1.38 [-1.88, -0.93]: material deterioration",
+        "signals move (C \u2212 B / CU \u2212 B, EUR)": "C +0.67 [-0.20, +1.43]: insufficient evidence; CU -0.14 [-0.54, +0.20]: insufficient evidence",
+        "same-quote check (USDT)": "B \u2212 A +0.01 [-0.00, +0.02]: equivalent (within \u00b10.10); C \u2212 B +0.17 [-0.05, +0.42]: no material deterioration; 85% exact-bar entry signals",
+        "signal source (amended) [literal]": "OKX X-EUR [OKX X-EUR]",
+        "execution book": "OKX X-EUR (median cost over 12 assets: EUR 15.1, USDC 17.7 bps)",
+        "eligible universe": "8: BTC, ETH, SOL, XRP, ADA, DOGE, LTC, ZEC",
+        "transfer stability": "insufficient evidence",
+        "strategy quality": "negative on both venues (A -0.52, C -0.34 on USDT window)",
+        "net on the eligible universe, X-Perps": "C -0.21 [-1.27, +1.16] vs A 0.09 (7 assets); B \u2212 A -0.20 [-0.34, -0.03]: material deterioration",
+        "main remaining uncertainty": "EUR overlap too short to resolve \u00b10.10; EUR-book signals differ (45% exact); fee tier (10 vs 35 bps)",
+        "implication for the next meta-labeling experiment": "not a meta-labeling candidate: the primary edge is negative on both venues",
+        "eligible": [
+          "BTC",
+          "ETH",
+          "SOL",
+          "XRP",
+          "ADA",
+          "DOGE",
+          "LTC",
+          "ZEC"
+        ],
+        "excluded": {
+          "BNB": "168 bps",
+          "AVAX": "47 bps",
+          "BCH": "500 bps",
+          "DOT": "46 bps",
+          "LINK": "30 bps",
+          "UNI": "40 bps",
+          "AAVE": "25 bps",
+          "ATOM": "58 bps",
+          "ETC": "500 bps",
+          "FIL": "50 bps",
+          "NEAR": "33 bps",
+          "TRX": "30 bps",
+          "XLM": "44 bps",
+          "ALGO": "57 bps",
+          "VET": "no live book",
+          "THETA": "126 bps",
+          "SAND": "500 bps",
+          "MANA": "71 bps",
+          "AXS": "229 bps",
+          "ICP": "49 bps",
+          "HBAR": "44 bps",
+          "CRV": "55 bps",
+          "GRT": "69 bps",
+          "ENJ": "500 bps",
+          "CHZ": "58 bps",
+          "DASH": "500 bps",
+          "XTZ": "110 bps",
+          "COMP": "500 bps",
+          "SNX": "62 bps",
+          "IOTA": "500 bps",
+          "ZIL": "500 bps",
+          "QTUM": "500 bps"
+        },
+        "signal_source_amended": "OKX X-EUR",
+        "signal_source_literal": "OKX X-EUR",
+        "execution_book": "OKX X-EUR",
+        "execution_book_costs_bps": {
+          "EUR": 15.12908054186343,
+          "USDC": 17.684056010097287
+        },
+        "pairs_eur": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.09894964770914022,
+            "CI low": -0.22091812183836051,
+            "CI high": 0.43608354581703435,
+            "verdict": "insufficient evidence"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": 0.6740907262191072,
+            "CI low": -0.19931690231393445,
+            "CI high": 1.4323221359577076,
+            "verdict": "insufficient evidence"
+          },
+          "CU \u2212 B": {
+            "\u0394 Sharpe": -0.1407766754487924,
+            "CI low": -0.5432216291145227,
+            "CI high": 0.20475785540942143,
+            "verdict": "insufficient evidence"
+          },
+          "C \u2212 CU": {
+            "\u0394 Sharpe": 0.8148674016678996,
+            "CI low": -0.0237815653219507,
+            "CI high": 1.6418333071025935,
+            "verdict": "no material deterioration"
+          }
+        },
+        "pairs_usdt": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.007168132077202016,
+            "CI low": -0.004553537201634213,
+            "CI high": 0.022880199393150977,
+            "verdict": "equivalent (within \u00b10.10)"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": 0.17010333304611863,
+            "CI low": -0.05387186178554198,
+            "CI high": 0.4248583661818522,
+            "verdict": "no material deterioration"
+          }
+        },
+        "signal_agreement": {
+          "usdt_exact": 0.8494464944649447,
+          "eur": {
+            "events": 429,
+            "exact": 0.45454545454545453,
+            "within tolerance": 0.46853146853146854,
+            "delayed": 0.013986013986013986,
+            "Binance first": 2,
+            "OKX first": 4,
+            "Binance only": 0.289044289044289,
+            "OKX only": 0.21212121212121213,
+            "OKX: no bar": 0,
+            "OKX: bar without trades": 13,
+            "Binance: no bar": 0,
+            "Binance: bar without trades": 0
+          },
+          "selected_source_vs_binance_entries": 0.45605700712589076
+        },
+        "net_eligible_universe_xperps": {
+          "selected": {
+            "sharpe": -0.20522647965202426,
+            "sharpe_lo": -1.2658947041526565,
+            "sharpe_hi": 1.1558531046768208,
+            "assets": 7
+          },
+          "A": {
+            "sharpe": 0.08968999248655124,
+            "assets": 7
+          },
+          "pairs": {
+            "B \u2212 A": {
+              "\u0394 Sharpe": -0.19725666443927614,
+              "CI low": -0.3363737664556056,
+              "CI high": -0.029051739057771857,
+              "verdict": "material deterioration"
+            },
+            "C \u2212 A": {
+              "\u0394 Sharpe": -0.2949164721385755,
+              "CI low": -0.9382118888780624,
+              "CI high": 0.49682298174824785,
+              "verdict": "insufficient evidence"
+            }
+          }
+        }
+      },
+      "vwap_mean_reversion_2candle": {
+        "strategy": "VWAPMR 30m",
+        "original verdict": "deprioritize",
+        "execution moves (B \u2212 A, EUR)": "identical costs -0.38 [-1.00, +0.19]: insufficient evidence; venue costs (X-Perps) -1.79 [-2.74, -1.15]: material deterioration",
+        "signals move (C \u2212 B / CU \u2212 B, EUR)": "C +0.34 [-1.48, +1.94]: insufficient evidence; CU -1.11 [-2.76, +0.36]: insufficient evidence",
+        "same-quote check (USDT)": "B \u2212 A +0.44 [-0.08, +1.01]: no material deterioration; C \u2212 B -0.22 [-1.01, +0.52]: insufficient evidence; 6% exact-bar entry signals",
+        "signal source (amended) [literal]": "OKX X-EUR [OKX X-EUR]",
+        "execution book": "OKX X-EUR (median cost over 11 assets: EUR 14.6, USDC 15.4 bps)",
+        "eligible universe": "8: BTC, ETH, SOL, XRP, ADA, DOGE, LTC, ZEC",
+        "transfer stability": "insufficient evidence",
+        "strategy quality": "negative on both venues (A -0.73, C -0.52 on USDT window)",
+        "net on the eligible universe, X-Perps": "C -1.51 [-2.49, -0.48] vs A -0.42 (7 assets); B \u2212 A -0.26 [-0.68, +0.36]: insufficient evidence",
+        "main remaining uncertainty": "EUR overlap too short to resolve \u00b10.10; EUR-book signals differ (0% exact); very few trades (spot 290 < 300 in the source study); intrabar order of stops/targets from OHLC; book costs at fill hours are sample-day estimates; fee tier (10 vs 35 bps)",
+        "implication for the next meta-labeling experiment": "not a meta-labeling candidate: the primary edge is negative on both venues",
+        "eligible": [
+          "BTC",
+          "ETH",
+          "SOL",
+          "XRP",
+          "ADA",
+          "DOGE",
+          "LTC",
+          "ZEC"
+        ],
+        "excluded": {
+          "BNB": "164 bps",
+          "AVAX": "44 bps",
+          "BCH": "500 bps",
+          "DOT": "44 bps",
+          "LINK": "32 bps",
+          "UNI": "32 bps",
+          "AAVE": "26 bps",
+          "ATOM": "54 bps",
+          "ETC": "500 bps",
+          "FIL": "64 bps",
+          "NEAR": "27 bps",
+          "TRX": "29 bps",
+          "XLM": "42 bps",
+          "ALGO": "75 bps",
+          "VET": "no live book",
+          "THETA": "109 bps",
+          "SAND": "465 bps",
+          "MANA": "70 bps",
+          "AXS": "339 bps",
+          "ICP": "51 bps",
+          "HBAR": "47 bps",
+          "CRV": "48 bps",
+          "GRT": "74 bps",
+          "ENJ": "500 bps",
+          "CHZ": "54 bps",
+          "DASH": "500 bps",
+          "XTZ": "162 bps",
+          "COMP": "500 bps",
+          "SNX": "68 bps",
+          "IOTA": "500 bps",
+          "ZIL": "500 bps",
+          "QTUM": "500 bps"
+        },
+        "signal_source_amended": "OKX X-EUR",
+        "signal_source_literal": "OKX X-EUR",
+        "execution_book": "OKX X-EUR",
+        "execution_book_costs_bps": {
+          "EUR": 14.61949951056273,
+          "USDC": 15.419567757757681
+        },
+        "pairs_eur": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": -0.3848410412252449,
+            "CI low": -1.0031605666685757,
+            "CI high": 0.1890237262405471,
+            "verdict": "insufficient evidence"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": 0.3355472647950203,
+            "CI low": -1.4815317898341933,
+            "CI high": 1.9428411088998656,
+            "verdict": "insufficient evidence"
+          },
+          "CU \u2212 B": {
+            "\u0394 Sharpe": -1.1083371346812279,
+            "CI low": -2.761599770755806,
+            "CI high": 0.36489799233471343,
+            "verdict": "insufficient evidence"
+          },
+          "C \u2212 CU": {
+            "\u0394 Sharpe": 1.4438843994762482,
+            "CI low": 0.11836592061356004,
+            "CI high": 2.6894887650850503,
+            "verdict": "material improvement"
+          }
+        },
+        "pairs_usdt": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.43577633541122546,
+            "CI low": -0.0779029854119078,
+            "CI high": 1.0056016595713326,
+            "verdict": "no material deterioration"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": -0.22190136121554244,
+            "CI low": -1.008109678827154,
+            "CI high": 0.5240357283655769,
+            "verdict": "insufficient evidence"
+          }
+        },
+        "signal_agreement": {
+          "usdt_exact": 0.06095791001451379,
+          "eur": {
+            "events": 148,
+            "exact": 0.0,
+            "within tolerance": 0.02027027027027027,
+            "delayed": 0.02027027027027027,
+            "Binance first": 2,
+            "OKX first": 1,
+            "Binance only": 0.38513513513513514,
+            "OKX only": 0.35135135135135137,
+            "OKX: no bar": 0,
+            "OKX: bar without trades": 36,
+            "Binance: no bar": 0,
+            "Binance: bar without trades": 0
+          },
+          "selected_source_vs_binance_entries": 0.0
+        },
+        "net_eligible_universe_xperps": {
+          "selected": {
+            "sharpe": -1.5125141233052506,
+            "sharpe_lo": -2.4860582413368357,
+            "sharpe_hi": -0.480070024554992,
+            "assets": 7
+          },
+          "A": {
+            "sharpe": -0.41700143432250447,
+            "assets": 7
+          },
+          "pairs": {
+            "B \u2212 A": {
+              "\u0394 Sharpe": -0.26254699401005277,
+              "CI low": -0.6795452301654915,
+              "CI high": 0.3561295016359227,
+              "verdict": "insufficient evidence"
+            },
+            "C \u2212 A": {
+              "\u0394 Sharpe": -1.0955126889827462,
+              "CI low": -2.813322386796044,
+              "CI high": 0.5044046145976517,
+              "verdict": "insufficient evidence"
+            }
+          }
+        }
+      },
+      "liquidity_sweep_vwap_reversal": {
+        "strategy": "SWEEP 30m",
+        "original verdict": "deprioritize",
+        "execution moves (B \u2212 A, EUR)": "identical costs +1.31 [+0.40, +2.29]: material improvement; venue costs (X-Perps) -2.25 [-3.53, -1.05]: material deterioration",
+        "signals move (C \u2212 B / CU \u2212 B, EUR)": "C -0.91 [-2.42, +0.09]: no material improvement; CU +0.06 [-0.35, +0.41]: insufficient evidence",
+        "same-quote check (USDT)": "B \u2212 A +0.14 [-0.11, +0.40]: insufficient evidence; C \u2212 B -0.28 [-0.65, +0.07]: no material improvement; 72% exact-bar entry signals",
+        "signal source (amended) [literal]": "OKX X-USDT [OKX X-USDT]",
+        "execution book": "OKX X-EUR (median cost over 11 assets: EUR 14.7, USDC 17.1 bps)",
+        "eligible universe": "8: BTC, ETH, SOL, XRP, ADA, DOGE, LTC, ZEC",
+        "transfer stability": "venue-sensitive",
+        "strategy quality": "negative on both venues (A -0.17, C -0.31 on USDT window)",
+        "net on the eligible universe, X-Perps": "CU -1.67 [-2.95, -0.35] vs A -1.05 (7 assets); B \u2212 A -0.34 [-1.01, +0.55]: insufficient evidence",
+        "main remaining uncertainty": "EUR-book signals differ (21% exact); intrabar order of stops/targets from OHLC; book costs at fill hours are sample-day estimates; fee tier (10 vs 35 bps)",
+        "implication for the next meta-labeling experiment": "not a meta-labeling candidate: the primary edge is negative on both venues",
+        "eligible": [
+          "BTC",
+          "ETH",
+          "SOL",
+          "XRP",
+          "ADA",
+          "DOGE",
+          "LTC",
+          "ZEC"
+        ],
+        "excluded": {
+          "BNB": "180 bps",
+          "AVAX": "44 bps",
+          "BCH": "500 bps",
+          "DOT": "45 bps",
+          "LINK": "33 bps",
+          "UNI": "36 bps",
+          "AAVE": "29 bps",
+          "ATOM": "55 bps",
+          "ETC": "500 bps",
+          "FIL": "66 bps",
+          "NEAR": "28 bps",
+          "TRX": "32 bps",
+          "XLM": "42 bps",
+          "ALGO": "77 bps",
+          "VET": "no live book",
+          "THETA": "158 bps",
+          "SAND": "455 bps",
+          "MANA": "77 bps",
+          "AXS": "124 bps",
+          "ICP": "47 bps",
+          "HBAR": "56 bps",
+          "CRV": "49 bps",
+          "GRT": "67 bps",
+          "ENJ": "500 bps",
+          "CHZ": "52 bps",
+          "DASH": "500 bps",
+          "XTZ": "98 bps",
+          "COMP": "500 bps",
+          "SNX": "62 bps",
+          "IOTA": "500 bps",
+          "ZIL": "500 bps",
+          "QTUM": "500 bps"
+        },
+        "signal_source_amended": "OKX X-USDT",
+        "signal_source_literal": "OKX X-USDT",
+        "execution_book": "OKX X-EUR",
+        "execution_book_costs_bps": {
+          "EUR": 14.737925702387505,
+          "USDC": 17.065098678459336
+        },
+        "pairs_eur": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 1.3070777243394145,
+            "CI low": 0.39928143600305244,
+            "CI high": 2.292410805836408,
+            "verdict": "material improvement"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": -0.9100793775879965,
+            "CI low": -2.422795998722571,
+            "CI high": 0.08933636315719924,
+            "verdict": "no material improvement"
+          },
+          "CU \u2212 B": {
+            "\u0394 Sharpe": 0.05994221490296554,
+            "CI low": -0.3472989596517346,
+            "CI high": 0.4119186195986244,
+            "verdict": "insufficient evidence"
+          },
+          "C \u2212 CU": {
+            "\u0394 Sharpe": -0.9700215924909621,
+            "CI low": -2.4405962046212224,
+            "CI high": -0.09534455774795522,
+            "verdict": "material deterioration"
+          }
+        },
+        "pairs_usdt": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.13517285627288328,
+            "CI low": -0.11275751261850733,
+            "CI high": 0.39517463578480366,
+            "verdict": "insufficient evidence"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": -0.2766137891403735,
+            "CI low": -0.6545678487462482,
+            "CI high": 0.06927721614534514,
+            "verdict": "no material improvement"
+          }
+        },
+        "signal_agreement": {
+          "usdt_exact": 0.7227827934147637,
+          "eur": {
+            "events": 1182,
+            "exact": 0.2140439932318105,
+            "within tolerance": 0.2732656514382403,
+            "delayed": 0.05922165820642978,
+            "Binance first": 38,
+            "OKX first": 32,
+            "Binance only": 0.34856175972927245,
+            "OKX only": 0.12944162436548223,
+            "OKX: no bar": 0,
+            "OKX: bar without trades": 294,
+            "Binance: no bar": 0,
+            "Binance: bar without trades": 0
+          },
+          "selected_source_vs_binance_entries": 0.73557278208441
+        },
+        "net_eligible_universe_xperps": {
+          "selected": {
+            "sharpe": -1.670455615004097,
+            "sharpe_lo": -2.9456156686875428,
+            "sharpe_hi": -0.3469723702668327,
+            "assets": 7
+          },
+          "A": {
+            "sharpe": -1.0500506508363936,
+            "assets": 7
+          },
+          "pairs": {
+            "B \u2212 A": {
+              "\u0394 Sharpe": -0.33724573883972364,
+              "CI low": -1.0101374164020969,
+              "CI high": 0.5500546162713207,
+              "verdict": "insufficient evidence"
+            },
+            "CU \u2212 A": {
+              "\u0394 Sharpe": -0.6204049641677034,
+              "CI low": -1.3236370167192568,
+              "CI high": 0.09708656210084836,
+              "verdict": "no material improvement"
+            }
+          }
+        }
+      },
+      "candle_breakout": {
+        "strategy": "CANDLEBO 1h",
+        "original verdict": "deprioritize",
+        "execution moves (B \u2212 A, EUR)": "identical costs +0.86 [+0.31, +1.46]: material improvement; venue costs (X-Perps) -8.45 [-10.36, -6.77]: material deterioration",
+        "signals move (C \u2212 B / CU \u2212 B, EUR)": "C -1.28 [-1.83, -0.79]: material deterioration; CU -0.04 [-0.19, +0.07]: no material improvement",
+        "same-quote check (USDT)": "B \u2212 A +0.03 [-0.09, +0.14]: no material deterioration; C \u2212 B +0.01 [-0.14, +0.14]: insufficient evidence; 95% exact-bar entry signals",
+        "signal source (amended) [literal]": "OKX X-USDT [Binance X-USDT]",
+        "execution book": "OKX X-EUR (median cost over 11 assets: EUR 14.9, USDC 17.7 bps)",
+        "eligible universe": "8: BTC, ETH, SOL, XRP, ADA, DOGE, LTC, ZEC",
+        "transfer stability": "venue-sensitive",
+        "strategy quality": "negative on both venues (A -2.21, C -2.17 on USDT window)",
+        "net on the eligible universe, X-Perps": "CU -2.66 [-3.79, -1.52] vs A -1.46 (7 assets); B \u2212 A -1.10 [-1.53, -0.69]: material deterioration",
+        "main remaining uncertainty": "intrabar order of stops/targets from OHLC; book costs at fill hours are sample-day estimates; fee tier (10 vs 35 bps)",
+        "implication for the next meta-labeling experiment": "not a meta-labeling candidate: the primary edge is negative on both venues",
+        "eligible": [
+          "BTC",
+          "ETH",
+          "SOL",
+          "XRP",
+          "ADA",
+          "DOGE",
+          "LTC",
+          "ZEC"
+        ],
+        "excluded": {
+          "BNB": "175 bps",
+          "AVAX": "44 bps",
+          "BCH": "500 bps",
+          "DOT": "45 bps",
+          "LINK": "32 bps",
+          "UNI": "36 bps",
+          "AAVE": "29 bps",
+          "ATOM": "55 bps",
+          "ETC": "500 bps",
+          "FIL": "65 bps",
+          "NEAR": "29 bps",
+          "TRX": "34 bps",
+          "XLM": "44 bps",
+          "ALGO": "63 bps",
+          "VET": "no live book",
+          "THETA": "184 bps",
+          "SAND": "458 bps",
+          "MANA": "82 bps",
+          "AXS": "141 bps",
+          "ICP": "46 bps",
+          "HBAR": "52 bps",
+          "CRV": "49 bps",
+          "GRT": "67 bps",
+          "ENJ": "500 bps",
+          "CHZ": "52 bps",
+          "DASH": "500 bps",
+          "XTZ": "116 bps",
+          "COMP": "500 bps",
+          "SNX": "61 bps",
+          "IOTA": "500 bps",
+          "ZIL": "500 bps",
+          "QTUM": "500 bps"
+        },
+        "signal_source_amended": "OKX X-USDT",
+        "signal_source_literal": "Binance X-USDT",
+        "execution_book": "OKX X-EUR",
+        "execution_book_costs_bps": {
+          "EUR": 14.92201119793757,
+          "USDC": 17.728748316910103
+        },
+        "pairs_eur": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.8590749424824797,
+            "CI low": 0.31146838545840627,
+            "CI high": 1.46489939257985,
+            "verdict": "material improvement"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": -1.2786919037044382,
+            "CI low": -1.831934759456028,
+            "CI high": -0.7947101223533938,
+            "verdict": "material deterioration"
+          },
+          "CU \u2212 B": {
+            "\u0394 Sharpe": -0.04172041609101562,
+            "CI low": -0.18670628204888612,
+            "CI high": 0.07449193335578001,
+            "verdict": "no material improvement"
+          },
+          "C \u2212 CU": {
+            "\u0394 Sharpe": -1.2369714876134226,
+            "CI low": -1.8100990425851449,
+            "CI high": -0.7230840776142243,
+            "verdict": "material deterioration"
+          }
+        },
+        "pairs_usdt": {
+          "B \u2212 A": {
+            "\u0394 Sharpe": 0.02826712460844183,
+            "CI low": -0.09498081521235761,
+            "CI high": 0.1410513391489503,
+            "verdict": "no material deterioration"
+          },
+          "C \u2212 B": {
+            "\u0394 Sharpe": 0.0071894423402167895,
+            "CI low": -0.14302526389769843,
+            "CI high": 0.14315834935538718,
+            "verdict": "insufficient evidence"
+          }
+        },
+        "signal_agreement": {
+          "usdt_exact": 0.953956830803598,
+          "eur": {
+            "events": 243464,
+            "exact": 0.7557092629711168,
+            "within tolerance": 0.7681382052377353,
+            "delayed": 0.012428942266618474,
+            "Binance first": 1713,
+            "OKX first": 1313,
+            "Binance only": 0.01872966845200933,
+            "OKX only": 0.13600778759898793,
+            "OKX: no bar": 0,
+            "OKX: bar without trades": 18777,
+            "Binance: no bar": 0,
+            "Binance: bar without trades": 0
+          },
+          "selected_source_vs_binance_entries": 0.8281364301389905
+        },
+        "net_eligible_universe_xperps": {
+          "selected": {
+            "sharpe": -2.659290081491325,
+            "sharpe_lo": -3.792645926176834,
+            "sharpe_hi": -1.517422568048213,
+            "assets": 7
+          },
+          "A": {
+            "sharpe": -1.4642829558268673,
+            "assets": 7
+          },
+          "pairs": {
+            "B \u2212 A": {
+              "\u0394 Sharpe": -1.0963849917948232,
+              "CI low": -1.530703851689997,
+              "CI high": -0.6938499780893159,
+              "verdict": "material deterioration"
+            },
+            "CU \u2212 A": {
+              "\u0394 Sharpe": -1.1950071256644579,
+              "CI low": -1.639150697626596,
+              "CI high": -0.7435683809661754,
+              "verdict": "material deterioration"
+            }
+          }
+        }
+      }
+    }
+  }
+}

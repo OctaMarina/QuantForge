@@ -1,13 +1,17 @@
 # `quant_forge.strategies` — primary strategies
 
-Four primary (rule-based) strategies with an inspectable specification, signal generation, execution accounting and
-results that keep decision-time features apart from outcomes.
+Ten primary (rule-based) strategies with an inspectable specification, signal generation, execution accounting and
+results that keep decision-time features apart from outcomes: the four reference-notebook strategies
+(`qs.REFERENCE_STRATEGIES`) and six TradingView ports (`qs.PINE_STRATEGIES`, "Pine rules with QuantForge execution",
+see [below](#tradingview-ports-pine-rules-with-quantforge-execution)).
 
 ```python
 import quant_forge.strategies as qs
 
 list(qs.Strategies)    # RSI_CROSS_ABOVE, DONCHIAN_BREAKOUT_CONTINUATION (alias STRATEGY_432_BTC),
-                       # TIS_BTC_MOMENTUM_CONFLUENCE, SUPERTREND_REGIME_CONFLUENCE
+                       # TIS_BTC_MOMENTUM_CONFLUENCE, SUPERTREND_REGIME_CONFLUENCE,
+                       # CONNORS_3DAY_HIGH_LOW, NR7_INSIDE_DAY_LONG, VWAP_MEAN_REVERSION_2CANDLE,
+                       # LIQUIDITY_SWEEP_VWAP_REVERSAL, OBV_OSCILLATOR, CANDLE_BREAKOUT
 print(qs.Strategies.DONCHIAN_BREAKOUT_CONTINUATION.spec.describe())   # inputs, indicators, rules, warm-up, ...
 
 S = qs.Strategies      # members are str subclasses: plain strings such as "rsi_cross_above" still work
@@ -75,3 +79,41 @@ Intentional differences:
   `context_columns`. Non-closed trades and non-executed events are reported instead of being dropped.
 * Preserved quirks (documented in each spec): SuperTrend uses a zero-filled-warm-up ADX that differs from the Donchian
   ADX, EMAs are not masked during warm-up, HTF candles of volume bars are approximate.
+
+* SuperTrend has one added parameter, `spot_long_flat` (default `False` = reference behaviour): a short signal closes an
+  open long and opens nothing. It exists for the spot execution view of `quant_forge.strategy_testing`.
+
+## TradingView ports: Pine rules with QuantForge execution
+
+| enum member | script (author, Pine version) | sides | orders |
+|---|---|---|---|
+| `CONNORS_3DAY_HIGH_LOW` | Larry Connors 3 Day High/Low (EdgeTools, v5) | long | next open; exit close > SMA5 |
+| `NR7_INSIDE_DAY_LONG` | NR7ID: Narrow Range + Inside Day (ChartArt, v2) | long | next open; exit on the next bullish close |
+| `VWAP_MEAN_REVERSION_2CANDLE` | VWAP Mean Reversion, 2 Candle Rejection (Spencer1976, v6) | long/short, reversals | next open; bracket at VWAP / 4-ATR stop, updated by same-side signals |
+| `LIQUIDITY_SWEEP_VWAP_REVERSAL` | Liquidity Sweep + VWAP Reversal (ReneHerkert, v6) | long/short | on close; ATR exits recomputed every bar from the average price |
+| `OBV_OSCILLATOR` | On Balance Volume Oscillator (QuantNomad, v4) | long/short, always in market | next open; opposite crossover reverses |
+| `CANDLE_BREAKOUT` | Candle Breakout (hashem-trader, v5) | long/short | next open; bracket from the 13:00 UTC range and the signal close |
+
+* **Provenance.** `quant_forge.strategies.pine_sources.verify_pine_sources()` downloads each script's TradingView payload
+  and checks `sha256(payload["source"].encode("utf-8"))` against the recorded digest (payloads cached byte-for-byte
+  in `~/.cache/quantforge/pine_sources`; the Pine code is not stored in the repository).
+* **Defaults = the source.** Every config default is the Pine input default or the `strategy()` declaration / language
+  default of the script's version (v6 *Declaration statements* manual: fixed 1 unit, 1,000,000 capital, margin 100;
+  v5: margin 0; v4 reference: 100,000 capital, margin 100; v2: capital and margin undocumented).
+* **Broker-emulator rules reproduced** (`strategies/_pine.py`): next-open or on-close fills, reversals, pyramiding 1,
+  brackets active from the fill, modified by a new `strategy.exit` with the same id, waiting for the entry fill;
+  intrabar path open → nearer extreme → other extreme → close; gaps through a level fill at the open; on-close price
+  orders fill only if the close satisfies them.
+* **Not reproduced:** margin calls and rejection of unaffordable entries. Trades carry `affordability` (`ok`,
+  `unaffordable`, `commission_boundary`, `unknown`) and `margin_sensitive` flags instead; the outcome TradingView would
+  have produced there is unknown (e.g. the sweep's declared 10,000 capital cannot buy 1 BTC above ≈ 10,000).
+* **Time semantics.** Exchange time zone of BINANCE symbols is `Etc/UTC`; VWAP resets on the first bar of each UTC
+  day (`ta.vwap` default anchor) and is NaN before the first reset; `time(tf, session)` membership uses the bar OPEN
+  time; `request.security(..., "D", high[1], lookahead_off)` returns the high of two days back on intraday bars except
+  the day's last bar (`previous_day_levels`); the VWAP MR session uses `America/New_York` hours (DST-aware).
+* **EMA initialisation.** `pine_ema(seed="sma" | "first")`: the v4 reference documents an SMA seed (OBV); v6 is ambiguous
+  (VWAP MR / sweep expose `ema_seed`, default `"first"` from the v6 reference example).
+* **Spot adaptation.** Strategies with shorts have `direction="long_flat"`: a short signal closes a long (or consumes
+  the setup) and never opens a short.
+* Tests: `tests/strategies/test_pine_ports.py` (deterministic fixtures for every case where a plausible port would
+  trade differently; no TradingView trade export was available for an independent comparison).

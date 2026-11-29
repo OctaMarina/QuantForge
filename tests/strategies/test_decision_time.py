@@ -17,7 +17,7 @@ from quant_forge.strategies.bars import prepare_bars
 from .conftest import make_bars
 from .test_equivalence import CASES, data
 
-NAMES = qs.list_strategies()
+NAMES = list(qs.REFERENCE_STRATEGIES)   # strategies with a reference-notebook oracle (CASES); Pine ports: test_pine_ports.py
 FLAT = [(s, i, kw) for s, cs in CASES.items() for i, kw in enumerate(cs)]
 
 

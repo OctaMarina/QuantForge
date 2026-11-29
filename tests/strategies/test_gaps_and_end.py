@@ -15,7 +15,7 @@ import quant_forge.strategies as qs
 
 from .test_equivalence import CASES, data
 
-NAMES = qs.list_strategies()
+NAMES = list(qs.REFERENCE_STRATEGIES)   # strategies with a reference-notebook oracle (CASES); Pine ports: test_pine_ports.py
 
 
 def pick_trade(name, kw, df, min_hold=3):

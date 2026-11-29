@@ -13,13 +13,15 @@ to end.
 |---|---|---|---|
 | `quant_forge.data` | Binance spot klines (REST + incremental parquet cache) and the public archive → **time, volume and dollar bars** through one interface (`load_bars` + `BarConfig`; event bars from aggTrades with point-in-time thresholds); sampling diagnostics; research asset universes | numpy, pandas, pyarrow (+ numba for event bars) | [data.md](data.md) |
 | `quant_forge.features` | point-in-time bar features (volatility, trend, flow, calendar, market state, relative strength, cross-sectional ranks) in bar counts or **in elapsed time with as-of panels for asynchronous bars**, fractional differentiation, trade-level features | numpy, pandas (+ numba optional, statsmodels for ADF) | [features.md](features.md) |
-| `quant_forge.strategies` | the four primary strategies: specification, signals, execution, closed trades with decision-time features | numpy, pandas | [strategies.md](strategies.md) |
+| `quant_forge.strategies` | ten primary strategies (four reference, six TradingView ports): specification, signals, execution, closed trades with decision-time features | numpy, pandas | [strategies.md](strategies.md) |
+| `quant_forge.strategy_testing` | primary-strategy testing on one dataset or a universe: three execution views, mark-to-market ledgers, metrics, cross-asset stability, plots, recommendations | numpy, pandas, matplotlib, joblib | [strategy_testing.md](strategy_testing.md) |
 | `quant_forge.validation` | purged K-fold with embargo (single series and panel / calendar folds), walk-forward windows | numpy, pandas | [validation.md](validation.md) |
 | `quant_forge.feature_selection` | redundancy and ONC clustering, placebo features, clustered MDA / MDI, cluster selection, PCA eigen-rank check | scikit-learn, scipy | [feature_selection.md](feature_selection.md) |
 | `quant_forge.models` | model specifications (LR / RF / HGB), purged hyper-parameter search, Platt calibration | scikit-learn | [models.md](models.md) |
 | `quant_forge.sizing` | AFML bet sizing, the rule set (uniform, inverse volatility, filters, rank, probability), training constants, capital-budget replay | scipy | [sizing.md](sizing.md) |
 | `quant_forge.evaluation` | probability quality (Δ log loss vs prior, AUC, IC, calibration) and economics (Sharpe, bootstrap, permutation, exposure, drawdown; daily mark-to-market portfolios on a common calendar with paired bootstrap across trade lists) | numpy, pandas, scikit-learn | [evaluation.md](evaluation.md) |
 | `quant_forge.metalabeling` | trade panels from strategies, the per-window meta-labeling worker, parallel cached walk-forward, run reports | all of the above | [metalabeling.md](metalabeling.md) |
+| `quant_forge.paper_trading` | the OKX Donchian + RSI paper-trading engine (U, D, D×P portfolios): point-in-time signals from the strategy implementations, frozen meta-model vintages, shared-budget pro-rata allocation, fills and costs, daily equity, journal, persistence / restart, historical replay and fresh-start configurations, CLI | all of the above + joblib, pyarrow | [paper_trading.md](paper_trading.md) |
 | `quant_forge.utils` | `DiskCache`, `stable_hash`, `frame_fingerprint` | pandas | below |
 
 Dependency direction (no cycles): `utils` ← `data`; `features`, `strategies`, `validation` are independent;

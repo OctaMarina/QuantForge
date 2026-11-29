@@ -12,7 +12,7 @@ from quant_forge.strategies.results import ROLE_EXECUTION, ROLE_FEATURE, ROLE_OU
 
 from .test_equivalence import CASES, data
 
-NAMES = qs.list_strategies()
+NAMES = list(qs.REFERENCE_STRATEGIES)   # strategies with a reference-notebook oracle (CASES); Pine ports: test_pine_ports.py
 
 
 @pytest.mark.parametrize("name", NAMES)

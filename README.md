@@ -11,15 +11,17 @@ pytest                           # tests/ (synthetic data)
 
 | Package | Purpose | Guide |
 |---|---|---|
-| `quant_forge.data` | time bars from Binance klines, volume / dollar bars from the aggTrades archive (`load_bars`, `BarConfig`), sampling diagnostics; research universes | [docs/data.md](docs/data.md) |
+| `quant_forge.data` | time bars from Binance klines and OKX candles (`load_okx_bars`), volume / dollar bars from the aggTrades archive (`load_bars`, `BarConfig`), sampling diagnostics; research universes | [docs/data.md](docs/data.md) |
 | `quant_forge.features` | bar features (V, T, F, CAL, M, R, X) in bar counts or elapsed time (asynchronous panels), fractional differentiation, trade-level features | [docs/features.md](docs/features.md) |
-| `quant_forge.strategies` | the four primary strategies (specs, signals, execution, results) | [docs/strategies.md](docs/strategies.md) |
+| `quant_forge.strategies` | ten primary strategies: four reference strategies and six verified TradingView ports (specs, signals, execution, results) | [docs/strategies.md](docs/strategies.md) |
+| `quant_forge.strategy_testing` | test one / several / all strategies on one dataset or a universe under source-native, directional and spot views: summaries, ledgers, calendar and stability analysis, plots, recommendations | [docs/strategy_testing.md](docs/strategy_testing.md) |
 | `quant_forge.validation` | `PurgedKFold`, `CalendarPurgedKFold` (panels), walk-forward windows | [docs/validation.md](docs/validation.md) |
 | `quant_forge.feature_selection` | clustering, placebos, clustered MDA / MDI, selection | [docs/feature_selection.md](docs/feature_selection.md) |
 | `quant_forge.models` | LR / RF / HGB specs, purged tuning by log loss, Platt calibration | [docs/models.md](docs/models.md) |
 | `quant_forge.sizing` | AFML bet sizing, rule set, training constants, capital budget | [docs/sizing.md](docs/sizing.md) |
 | `quant_forge.evaluation` | Δ log loss / AUC / IC / calibration; Sharpe, bootstrap, permutation, exposure; daily mark-to-market portfolios | [docs/evaluation.md](docs/evaluation.md) |
 | `quant_forge.metalabeling` | trade panels, walk-forward meta-labeling worker (parallel, cached), reports | [docs/metalabeling.md](docs/metalabeling.md) |
+| `quant_forge.paper_trading` | OKX paper-trading engine for Donchian 4h + RSI 1d (U, D, D×P): replay, fresh start, journal, restart; CLI `python -m quant_forge.paper_trading` | [docs/paper_trading.md](docs/paper_trading.md) |
 | `quant_forge.utils` | `DiskCache`, hashing helpers | [docs/README.md](docs/README.md#quant_forgeutils) |
 
 Start with [docs/README.md](docs/README.md) (conventions and an end-to-end example).
@@ -39,4 +41,11 @@ Research notebooks using the library: `research/meta-labeling` (strategies
 vs the reference notebook), `research/cross-validation/test_purged_kfold_quantforge.ipynb` (purged K-fold audit),
 `research/meta-labeling` (full meta-labeling and bet-sizing study),
 `research/bar_types/bar_type_frequency_meta_labeling.ipynb` (bar type and sampling frequency vs the primary strategies and
-the value of meta-labeling; event bars built by `research/bar_types/scripts/build_event_bars.py`).
+the value of meta-labeling; event bars built by `research/bar_types/scripts/build_event_bars.py`),
+`research/primary_strategie/primary_strategy_evaluation.ipynb` (all ten primary strategies across 40 assets, four time-bar
+timeframes and event bars; recommendations for paper trading),
+`research/primary_strategie/binance_okx_strategy_transfer.ipynb` (Binance → OKX transfer of all ten primary strategies:
+moving execution, then signals, to OKX spot from the EEA; selected universe, conventions and per-strategy decisions in
+`okx_transfer_selection.json`),
+`research/primary_strategie/paper_trading_replay_validation.ipynb` (the paper-trading engine replayed against the
+research implementation: decisions, money, restart, fresh start).

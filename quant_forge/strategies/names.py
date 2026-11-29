@@ -19,6 +19,13 @@ class Strategies(str, Enum):
     STRATEGY_432_BTC = "donchian_breakout_continuation"   # alias of the Donchian strategy (name used in Pine/notebook)
     TIS_BTC_MOMENTUM_CONFLUENCE = "tis_btc_momentum_confluence"
     SUPERTREND_REGIME_CONFLUENCE = "supertrend_regime_confluence"
+    # TradingView ports (Pine rules with QuantForge execution)
+    CONNORS_3DAY_HIGH_LOW = "connors_3day_high_low"
+    NR7_INSIDE_DAY_LONG = "nr7_inside_day_long"
+    VWAP_MEAN_REVERSION_2CANDLE = "vwap_mean_reversion_2candle"
+    LIQUIDITY_SWEEP_VWAP_REVERSAL = "liquidity_sweep_vwap_reversal"
+    OBV_OSCILLATOR = "obv_oscillator"
+    CANDLE_BREAKOUT = "candle_breakout"
 
     @property
     def strategy(self):

@@ -52,6 +52,28 @@ Properties: `interval` (time bars), `event_spec` (event bars), `key` (`time_4h`,
 
 The default cache directory is `~/.cache/quantforge/binance_klines_<interval>`.
 
+### `okx` — OKX spot candles (public REST) and cache
+
+```python
+from quant_forge.data import load_okx_bars, fetch_okx_instruments
+bars = load_okx_bars(["BTC", "ETH"], end="2026-11-19", quote="EUR", bar="4H")      # same columns as klines_to_bars
+daily = load_okx_bars(["BTC"], end="2026-11-19", quote="USDT", bar="1Dutc")         # UTC days (00:00 UTC open)
+```
+
+| Function | Purpose |
+|---|---|
+| `fetch_okx_candles(inst_id, bar="4H", start, end)` | pages backwards through `GET /api/v5/market/history-candles` (≤ 300 rows, 20 req / 2 s, no key); `ts` = candle **open** time; only `confirm == 1` candles; an unknown instrument (`51001`) returns an empty frame |
+| `load_okx_candles(inst_id, bar, *, end, cache_dir=None, update=True)` | `<cache_dir>/<INST-ID>.parquet` plus an `.end` marker, so instruments that stopped or never traded are not downloaded again |
+| `okx_candles_to_bars(candles, *, bar, end, warmup_days=30)` | bar frame with the columns of `klines_to_bars`; `quote_volume` = `volCcy`; `n_trades` / `taker_buy_base` NaN (not published); `complete` = base volume > 0 (OKX fills no-trade candles with the previous close); misaligned candles raise |
+| `load_okx_bars(assets, *, end, quote="USDT", bar="4H")` | `{asset: bars}` of `<asset>-<quote>`; assets without candles are omitted |
+| `fetch_okx_instruments(inst_type="SPOT", base_url=...)` | instrument list with `listTime` parsed; `OKX_EEA_REST_URL` = `https://eea.okx.com` (API domain of `my.okx.com` accounts) |
+
+Only UTC-aligned bars are accepted: `1m` … `4H` and the `*utc` codes (`6Hutc`, `12Hutc`, `1Dutc`); OKX's plain
+`1D` / `6H` / `12H` open at 00:00 UTC+8 and raise. Caveats measured in `binance_okx_strategy_transfer.ipynb`: `listTime`
+of the USDT books is a 2021 re-listing stamp (candles go back further); `history-candles` serves 4H back to 2018-01 for
+BTC/ETH but `1Dutc` mostly from 2020-01-01; the public instrument list is the same on `eea.okx.com` and does not show
+EEA restrictions. Cache: `~/.cache/quantforge/okx_candles_<bar>/`.
+
 ### `archive` — the Binance public data archive (`data.binance.vision`)
 
 One zip per symbol and month (and per day for the current month), each with a SHA-256 `.CHECKSUM`.
@@ -132,7 +154,7 @@ handles ~200 M trade-series per second, so the build is bound by the download (�
 
 * All 40 assets still exist on Binance (survivorship bias of the universe).
 * The REST endpoint is rate limited; `fetch_klines` pauses 0.15 s between pages.
-* To use another venue, produce a DataFrame with the kline columns of `binance.KLINE_COLUMNS` and call `klines_to_bars`, or
+* OKX bars come from `okx.load_okx_bars` in the same format (see above). For another venue, produce a DataFrame with the kline columns of `binance.KLINE_COLUMNS` and call `klines_to_bars`, or
   feed its trades to `EventBarBuilder` / `event_bars_from_trades` and convert with `event_bars_to_frame`.
 * Strategy rules that read bar volume behave differently on volume bars, where every bar carries about the threshold volume
   (e.g. SuperTrend's volume filter); rules that rebuild calendar candles from the input bars (TIS's daily confirmation) need

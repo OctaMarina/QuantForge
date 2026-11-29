@@ -16,7 +16,7 @@ from ..base import (SignalSet, Strategy, StrategyConfig, check_choice, check_exe
                    check_int, check_nonnegative, check_positive)
 from ..bars import PreparedBars
 from ..execution import (EXECUTED, ORDER_DISCARDED_DATA_BREAK, ORDER_UNFILLED_END_OF_DATA,
-                        REJECTED_ORDER, SKIPPED_COOLDOWN, SKIPPED_PENDING_ORDER,
+                        REJECTED_ORDER, SKIPPED_COOLDOWN, SKIPPED_LONG_FLAT, SKIPPED_PENDING_ORDER,
                         SKIPPED_SAME_SIDE_POSITION, SKIPPED_ZERO_QUANTITY, CostModel, Ledger,
                         TradeRecord, settle)
 from ..indicators import atr_wilder, dmi_zero_filled, ema_first_value_seed, sma
@@ -60,6 +60,8 @@ class SupertrendRegimeConfig(StrategyConfig):
     cooldown_bars: int = param(5, "Bars after the last entry's signal bar during which entries are skipped (>= 0).")
     allow_longs: bool = param(True, "Enable long entries.")
     allow_shorts: bool = param(True, "Enable short entries.")
+    spot_long_flat: bool = param(False, "Spot adaptation (not in the source): a short signal closes an open long "
+                                        "and opens nothing; default False keeps the reference behaviour.")
     bt_from: str = param("2015-01-01", "Entries allowed from this bar START time (UTC).")
     bt_to: str = param("2035-01-01", "Entries allowed up to this bar START time (UTC).")
     initial_capital: float = param(10_000.0, "Starting equity in quote currency.")
@@ -510,7 +512,8 @@ class SupertrendRegimeConfluence(Strategy):
                     open_pos(order["signal_idx"], i, o[i], order["qty"])
                 elif order["action"] == "exit":
                     if position is not None:
-                        close_pos(i, o[i], "SUPERTREND_FLIP", when_us=first[i], exit_signal_idx=order["signal_idx"])
+                        close_pos(i, o[i], order.get("reason", "SUPERTREND_FLIP"), when_us=first[i],
+                                  exit_signal_idx=order["signal_idx"])
                 else:
                     open_pos(order["signal_idx"], i, o[i], order["qty"])
 
@@ -542,6 +545,15 @@ class SupertrendRegimeConfluence(Strategy):
                 continue
             if position is not None and position["side"] == desired_side:
                 ledger.mark(i, SKIPPED_SAME_SIDE_POSITION)
+                continue
+            if desired_side < 0 and config.spot_long_flat:
+                ledger.mark(i, SKIPPED_LONG_FLAT)
+                if position is not None:
+                    if config.execution == "signal_close":
+                        close_pos(i, c[i], "SHORT_SIGNAL_FLAT", when_us=end[i], exit_signal_idx=i)
+                    else:
+                        pending = {"action": "exit", "signal_idx": i, "ready_us": ready[i],
+                                   "reason": "SHORT_SIGNAL_FLAT"}
                 continue
             planned = quantity_for(i)
             if planned <= 0:
