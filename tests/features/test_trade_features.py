@@ -48,3 +48,44 @@ def test_relative_levels_and_families():
     assert qf.feature_family("xr_rvol_30d") == "X" and qf.feature_family("x_rs_7d") == "R"
     assert qf.feature_family("b_dd_90d") == "M" and qf.feature_family("trade_return") is None
     assert qf.feature_families(["side", "v_a", "s_b"]) == {"v_a": "V", "s_b": "S"}
+
+
+# ------------------------------------------------------------------------------------------- closed= (point in time)
+def test_track_record_default_path_equals_the_frozen_original():
+    from tests.features.reference.track_record_v0 import track_record_features as original
+
+    for seed in (1, 7):
+        tr = make_trade_panel(700, seed=seed)
+        tr.loc[tr.index % 3 == 0, "strategy"] = "OTHER"
+        pd.testing.assert_frame_equal(qf.track_record_features(tr), original(tr), check_exact=True)
+        pd.testing.assert_frame_equal(qf.track_record_features(tr, closed=np.ones(len(tr), bool)), original(tr),
+                                      check_exact=True)
+
+
+def test_track_record_open_rows_are_queries_and_open_positions():
+    """A table cut at time T (later exits unknown, hence open) gives every row decided up to T the features of the
+    full table - except that the full table of CLOSED trades cannot know positions that never close in it."""
+    tr = make_trade_panel(500, seed=11)
+    tr["entry_time"] = tr["decision_time"]                      # next-open fills at the decision instant
+    tr["exit_time"] = tr["decision_time"] + (tr["exit_time"] - tr["decision_time"]) * 15    # many concurrent trades
+    full = qf.track_record_features(tr)
+    T = tr["decision_time"].iloc[330]
+    cut = tr.loc[tr["decision_time"] <= T].copy()
+    known = (cut["exit_time"] <= T).to_numpy()                  # exits after T have not happened yet
+    cut.loc[~known, ["exit_time", "trade_return"]] = [pd.NaT, np.nan]
+    cut.loc[~known, "y"] = 0
+    pit = qf.track_record_features(cut, closed=known)
+    at_T = cut.index[cut["decision_time"] == T]
+    pd.testing.assert_frame_equal(pit.loc[at_T], full.loc[at_T], check_exact=True)
+    # a table of closed trades only (what a live system holds at T if it forgets the open ones) undercounts open
+    # positions by exactly the entries that have not exited yet
+    closed_only = qf.track_record_features(cut.loc[known])
+    still_open = cut.loc[~known, "entry_time"]
+    missing = np.array([(still_open <= t).sum() for t in cut.loc[known, "decision_time"]]) / cut.loc[known, "m_n_assets"]
+    assert missing.gt(0).sum() >= 3
+    np.testing.assert_allclose(pit.loc[cut.index[known], "s_open_positions"] - closed_only["s_open_positions"],
+                               missing, rtol=0, atol=1e-12)
+    # labels of open rows never enter: changing them changes nothing
+    cut2 = cut.copy()
+    cut2.loc[~known, "y"] = 1
+    pd.testing.assert_frame_equal(qf.track_record_features(cut2, closed=known), pit, check_exact=True)

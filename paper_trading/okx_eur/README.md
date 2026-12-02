@@ -1,14 +1,14 @@
-# OKX EUR paper-trading artifacts
+# OKX EUR artifacts of family A
 
-Deployable inputs of `quant_forge.paper_trading` (see `docs/paper_trading.md`):
-
-* `historical_reproduction.json` — the named configuration `pt.historical_reproduction()`: Donchian 4h (signals OKX
-  X-USDT) + RSI 1d (signals OKX X-EUR), execution and marks on OKX X-EUR, 7 assets, U / D / D×P portfolios with one
-  budget of 14 × EUR 10,000 each, OKX fee 10 bps + hour-matched EUR book cost, next-candle-open fills, per-asset trading
-  starts, walk-forward model policy. `pt.paper_fresh_start(...)` derives the live configuration from it.
+* `historical_reproduction.json` — the frozen version-1 configuration of the first engine (Donchian 4h on OKX X-USDT
+  signals + RSI 1d on OKX X-EUR signals, execution and marks on OKX X-EUR, 7 assets, U / D / D×P with one budget of
+  14 × EUR 10,000 each, fee 10 bps + hour-matched EUR book cost, next-candle-open fills, per-asset trading starts,
+  walk-forward model policy). It is never rewritten: `pt.historical_reproduction()` upgrades it in memory to the
+  current schema, and `paper_trading/configs/a_*.json` are derived from it.
 * `models/okx_frozen_models.joblib` (+ `.manifest.json`) — the Donchian and RSI Binance meta-models of every quarterly
-  walk-forward window (2024-01-01 … 2026-10-01): fitted pipeline, Platt calibrator, usable columns and sizing constants.
-  The sha256 is pinned in the configuration; `ModelRegistry.load` refuses a different file.
-
-Both are written by `research/primary_strategie/build_paper_trading_artifacts.py` from the meta-label transfer study's
-pipeline and re-derived and verified in `research/primary_strategie/paper_trading_replay_validation.ipynb`.
+  walk-forward window (2024-01-01 … 2026-10-01): fitted pipeline, Platt calibrator, usable columns and sizing
+  constants. The sha256 is pinned in the configurations; `ModelRegistry.load` refuses a different file.
+* `reference/` — events, positions and daily series of the research replay at float64 for the 10 bps and the 35 bps
+  scenario, written by `research/primary_strategie/build_paper_trading_reference.py` from the meta-label transfer
+  study's own code. `python -m quant_forge.paper_trading replay --config a_research --state-dir runs/a_research
+  --check-reference` reconciles the engine with it.

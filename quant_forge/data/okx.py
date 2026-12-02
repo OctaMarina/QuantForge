@@ -253,7 +253,10 @@ def fetch_okx_instruments(inst_type: str = "SPOT", *, base_url: str = OKX_REST_U
     for c in ("listTime", "contTdSwTime", "expTime"):
         if c in df:
             v = pd.to_numeric(df[c].replace("", np.nan), errors="coerce")
-            df[c] = pd.to_datetime(v, unit="ms", utc=True)
+            if v.notna().any():
+                df[c] = pd.to_datetime(v, unit="ms", utc=True)
+            else:                           # an all-empty column (SPOT has no expiry): pandas 2.3 overflows on all-NaN
+                df[c] = pd.Series(pd.NaT, index=df.index, dtype="datetime64[ns, UTC]")
     for c in ("tickSz", "lotSz", "minSz", "maxMktAmt", "maxLmtAmt"):
         if c in df:
             df[c] = pd.to_numeric(df[c].replace("", np.nan), errors="coerce")

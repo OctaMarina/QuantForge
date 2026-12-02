@@ -29,6 +29,15 @@ def register(strategy: Strategy) -> None:
         _ALIASES[alias] = strategy.name
 
 
+def unregister(name: str) -> None:
+    """Remove a strategy added with :func:`register`, with its aliases (plug-in and test strategies)."""
+    strategy = _STRATEGIES.pop(name, None)
+    if strategy is None:
+        raise ValueError(f"strategy {name!r} is not registered")
+    for alias in strategy.aliases:
+        _ALIASES.pop(alias, None)
+
+
 #: The four strategies of the reference notebook (behavioural oracle in tests/strategies/reference).
 REFERENCE_STRATEGIES = ("rsi_cross_above", "donchian_breakout_continuation", "tis_btc_momentum_confluence",
                         "supertrend_regime_confluence")

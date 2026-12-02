@@ -1,0 +1,55 @@
+{
+ "source": "https://eea.okx.com/api/v5/public/instruments?instType=SPOT",
+ "retrieved_utc": "2026-11-29 08:23:56+00:00",
+ "instruments": {
+  "BTC-EUR": {
+   "lot": 1e-08,
+   "min_size": 0.0001,
+   "tick": 0.1,
+   "max_market_quote": 400000.0,
+   "state": "live"
+  },
+  "ETH-EUR": {
+   "lot": 1e-06,
+   "min_size": 0.001,
+   "tick": 0.01,
+   "max_market_quote": 100000.0,
+   "state": "live"
+  },
+  "SOL-EUR": {
+   "lot": 1e-06,
+   "min_size": 0.01,
+   "tick": 0.01,
+   "max_market_quote": 45000.0,
+   "state": "live"
+  },
+  "DOGE-EUR": {
+   "lot": 1e-06,
+   "min_size": 10.0,
+   "tick": 1e-05,
+   "max_market_quote": 8000.0,
+   "state": "live"
+  },
+  "XRP-EUR": {
+   "lot": 0.0001,
+   "min_size": 1.0,
+   "tick": 0.0001,
+   "max_market_quote": 50000.0,
+   "state": "live"
+  },
+  "ADA-EUR": {
+   "lot": 0.0001,
+   "min_size": 10.0,
+   "tick": 0.0001,
+   "max_market_quote": 62000.0,
+   "state": "live"
+  },
+  "LTC-EUR": {
+   "lot": 1e-06,
+   "min_size": 0.01,
+   "tick": 0.01,
+   "max_market_quote": 45000.0,
+   "state": "live"
+  }
+ }
+}

@@ -1,0 +1,147 @@
+{
+ "source": "research/primary_strategie/build_paper_trading_reference.py",
+ "study": "binance_okx_meta_label_transfer.ipynb (sections 5, 8, 11, 15), rebuilt at float64 by paper_trading_reference.py from the study's caches (walk-forward cache hits asserted)",
+ "protocol": "meta_transfer_config.py",
+ "data_end": "2026-11-19 00:00:00+00:00",
+ "events": 306,
+ "events_by_sleeve": {
+  "DONCHIAN": 217,
+  "RSI": 89
+ },
+ "unit_eur": 10000.0,
+ "budget_units": 14,
+ "capital_eur": 140000.0,
+ "calendar": [
+  "2024-03-20 00:00:00+00:00",
+  "2026-11-18 00:00:00+00:00",
+  974
+ ],
+ "dust_rule_units": 1e-09,
+ "scenarios": {
+  "primary": {
+   "fee_bps": 10.0,
+   "sharpe": {
+    "U": 1.1141377775347463,
+    "D": 1.2578196179187253,
+    "DxP": 1.2465455271388328
+   },
+   "net_pnl_eur": {
+    "U": 85925.57428283083,
+    "D": 111261.80370292628,
+    "DxP": 110321.20500920943
+   },
+   "min_cash_eur": {
+    "U": 25579.21948880497,
+    "D": -1036.171842139418,
+    "DxP": -746.344002900034
+   },
+   "days_cash_negative": {
+    "U": 0,
+    "D": 2,
+    "DxP": 1
+   }
+  },
+  "stress": {
+   "fee_bps": 35.0,
+   "sharpe": {
+    "U": 0.9156079298758641,
+    "D": 1.0489222735208255,
+    "DxP": 1.0204310674466284
+   },
+   "net_pnl_eur": {
+    "U": 70382.48312090371,
+    "D": 92473.229941537,
+    "DxP": 90037.82471151042
+   },
+   "min_cash_eur": {
+    "U": 21808.647977320405,
+    "D": -5689.971123330295,
+    "DxP": -5275.160061546107
+   },
+   "days_cash_negative": {
+    "U": 0,
+    "D": 2,
+    "DxP": 1
+   }
+  }
+ },
+ "study_artifacts_check": {
+  "events": {
+   "DONCHIAN": 217.0,
+   "RSI": 89.0,
+   "DONCHIAN+RSI U": null,
+   "DONCHIAN+RSI D": null,
+   "DONCHIAN+RSI DxP_B": null
+  },
+  "timestamps identical": {
+   "DONCHIAN": true,
+   "RSI": true,
+   "DONCHIAN+RSI U": null,
+   "DONCHIAN+RSI D": null,
+   "DONCHIAN+RSI DxP_B": null
+  },
+  "max rel diff p_B": {
+   "DONCHIAN": 9.333e-07,
+   "RSI": 1.5417e-06,
+   "DONCHIAN+RSI U": null,
+   "DONCHIAN+RSI D": null,
+   "DONCHIAN+RSI DxP_B": null
+  },
+  "max rel diff req_D": {
+   "DONCHIAN": 4.6433e-06,
+   "RSI": 4.938e-06,
+   "DONCHIAN+RSI U": null,
+   "DONCHIAN+RSI D": null,
+   "DONCHIAN+RSI DxP_B": null
+  },
+  "max rel diff req_DxP_B": {
+   "DONCHIAN": 4.5067e-06,
+   "RSI": 4.7562e-06,
+   "DONCHIAN+RSI U": null,
+   "DONCHIAN+RSI D": null,
+   "DONCHIAN+RSI DxP_B": null
+  },
+  "max rel diff gross_return": {
+   "DONCHIAN": 4.1237e-06,
+   "RSI": 4.4662e-06,
+   "DONCHIAN+RSI U": null,
+   "DONCHIAN+RSI D": null,
+   "DONCHIAN+RSI DxP_B": null
+  },
+  "max rel diff net_primary": {
+   "DONCHIAN": 4.3743e-06,
+   "RSI": 3.9858e-06,
+   "DONCHIAN+RSI U": null,
+   "DONCHIAN+RSI D": null,
+   "DONCHIAN+RSI DxP_B": null
+  },
+  "max abs diff book cost entry (bps)": {
+   "DONCHIAN": 4.91067e-05,
+   "RSI": 1.33836e-05,
+   "DONCHIAN+RSI U": null,
+   "DONCHIAN+RSI D": null,
+   "DONCHIAN+RSI DxP_B": null
+  },
+  "Sharpe (rebuilt)": {
+   "DONCHIAN": null,
+   "RSI": null,
+   "DONCHIAN+RSI U": 1.1141377775,
+   "DONCHIAN+RSI D": 1.2578196179,
+   "DONCHIAN+RSI DxP_B": 1.2465455271
+  },
+  "Sharpe (decision JSON)": {
+   "DONCHIAN": null,
+   "RSI": null,
+   "DONCHIAN+RSI U": 1.1141377775,
+   "DONCHIAN+RSI D": 1.2578196179,
+   "DONCHIAN+RSI DxP_B": 1.2465455271
+  },
+  "abs diff": {
+   "DONCHIAN": null,
+   "RSI": null,
+   "DONCHIAN+RSI U": 0.0,
+   "DONCHIAN+RSI D": 0.0,
+   "DONCHIAN+RSI DxP_B": 0.0
+  }
+ }
+}

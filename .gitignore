@@ -224,3 +224,6 @@ catboost_info/
 
 .idea
 
+
+# paper-trading run directories (state, journals, reports) and caches of the configuration builder
+/runs/

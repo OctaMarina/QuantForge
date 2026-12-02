@@ -254,5 +254,48 @@
  "max_abs_diff_vs_study": {
   "DONCHIAN": 0.0,
   "RSI": 0.0
- }
+ },
+ "set_id": "lr_frequency_v1/okx_transfer",
+ "recipe": "lr_frequency_v1",
+ "variant": "okx_transfer",
+ "feature_set": "okx_elapsed_v1",
+ "models": {
+  "DONCHIAN": {
+   "strategy": "donchian_breakout_continuation",
+   "signal_bar": "4H",
+   "signal_venue": "okx",
+   "signal_quote": "USDT",
+   "feature_set": "okx_elapsed_v1",
+   "training_bars": "Binance X-USDT 4h",
+   "strategy_params": {
+    "fee_bps": 0.0,
+    "slippage_ticks": 0
+   }
+  },
+  "RSI": {
+   "strategy": "rsi_cross_above",
+   "signal_bar": "1Dutc",
+   "signal_venue": "okx",
+   "signal_quote": "EUR",
+   "feature_set": "okx_elapsed_v1",
+   "training_bars": "Binance X-USDT 1d",
+   "strategy_params": {
+    "fee_bps": 0.0,
+    "slippage_ticks": 0
+   }
+  }
+ },
+ "training": {
+  "universe": "SEEN (20 Binance spot assets)",
+  "label": "y = 1[net return > 0] on Binance fills: 10 bps fee + the asset's cost in the transfer study's Binance book snapshot (fallback 2 bps) per fill",
+  "eligibility": "Binance trades whose exit fill is before the vintage's cut-off (valid_from)",
+  "specification": "frequency-study logistic regression: median imputation, normal quantile transform, L2 LR with C in {0.003..0.3} by purged calendar 4-fold log loss, Platt calibration on inner out-of-fold probabilities; excluded columns f_taker_imb_1d, f_taker_imb_7d, f_ntrades_rel_1d_30d, f_amihud_7d and the S family",
+  "data_end": "2026-11-19"
+ },
+ "refit": {
+  "months": 3,
+  "anchor": "2024-01-01",
+  "rule": "a new vintage at every calendar quarter, trained on Binance trades exited before it"
+ },
+ "metadata_note": "recipe / models / training / refit keys added 2026-11-29 for the configuration schema v2; the model bytes (sha256 above) are unchanged"
 }

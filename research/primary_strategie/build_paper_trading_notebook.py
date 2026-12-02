@@ -1,3 +1,11 @@
+"""SUPERSEDED - record of the first engine version (commit 91f3821).
+
+This module targets the API of the first paper-trading engine (family A only).  The engine was generalised afterwards
+(configuration schema 2, several experiments, paper_spot policies); the notebook this file belongs to,
+paper_trading_replay_validation.ipynb, is kept with its outputs as the record of that version and is not re-run.  Its
+checks live on in quant_forge.paper_trading.validation, tests/paper_trading and
+paper_trading_system_validation.ipynb (build_paper_trading_system_notebook.py).
+"""
 """Write research/primary_strategie/paper_trading_replay_validation.ipynb from the cell sources below.
 
     python build_paper_trading_notebook.py        # then: python run_paper_trading_notebook.py (nbclient, clean kernel)

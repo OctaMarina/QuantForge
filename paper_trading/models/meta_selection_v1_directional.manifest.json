@@ -1,0 +1,1243 @@
+{
+ "format": "quantforge-paper-trading-models-v2",
+ "file": "meta_selection_v1_directional.joblib",
+ "sha256": "f3dda6dcdb8a80bd46c8f323662285dca4727379b1fc51d556571d2134b4f129",
+ "created_utc": "2026-11-29 08:03:14+00:00",
+ "sklearn": "1.7.2",
+ "numpy": "2.0.2",
+ "pandas": "2.3.3",
+ "vintages": [
+  {
+   "vintage": "DONCHIAN@2020-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2020-03-01 00:00:00+00:00",
+   "valid_until": "2021-03-01 00:00:00+00:00",
+   "refit_due": "2021-03-01 00:00:00+00:00",
+   "combo": "HGB-SEL",
+   "params": {
+    "lr": 0.1,
+    "depth": 3,
+    "msl": 80,
+    "l2": 10.0,
+    "mf": 0.6
+   },
+   "columns": 37,
+   "schema": "5a9a386517f5e1cf",
+   "n_train": 243,
+   "prior": 0.551440329218107,
+   "p_be": 0.3993549030982788,
+   "vol_med": 0.2344399256521461,
+   "norm": {
+    "U": 1.0,
+    "D": 1.063827176035297,
+    "DxP": 0.3176130956813189,
+    "DxF_be": 0.8646419456871304,
+    "P": 0.2851568949600962
+   },
+   "platt": [
+    0.9926033116999896,
+    -0.053239059232559886
+   ]
+  },
+  {
+   "vintage": "DONCHIAN@2021-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2021-03-01 00:00:00+00:00",
+   "valid_until": "2022-03-01 00:00:00+00:00",
+   "refit_due": "2022-03-01 00:00:00+00:00",
+   "combo": "RF-SEL",
+   "params": {
+    "max_features": 0.3,
+    "mwfl": 0.01,
+    "max_depth": null
+   },
+   "columns": 33,
+   "schema": "aa49062626a89e7a",
+   "n_train": 491,
+   "prior": 0.5885947046843177,
+   "p_be": 0.3388088453917145,
+   "vol_med": 0.24050221471317357,
+   "norm": {
+    "U": 1.0,
+    "D": 1.0415711713514295,
+    "DxP": 0.4276356546811849,
+    "DxF_be": 1.0386382460980654,
+    "P": 0.3929846328691932
+   },
+   "platt": [
+    0.8079548858835746,
+    0.1489114408034325
+   ]
+  },
+  {
+   "vintage": "DONCHIAN@2022-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2022-03-01 00:00:00+00:00",
+   "valid_until": "2023-03-01 00:00:00+00:00",
+   "refit_due": "2023-03-01 00:00:00+00:00",
+   "combo": "LR-PCA",
+   "params": {
+    "C": 0.003
+   },
+   "columns": 151,
+   "schema": "773da0ac2aefefea",
+   "n_train": 746,
+   "prior": 0.5509383378016086,
+   "p_be": 0.3424735322288016,
+   "vol_med": 0.2720555654330695,
+   "norm": {
+    "U": 1.0,
+    "D": 1.0735961441916648,
+    "DxP": 0.34949544515766245,
+    "DxF_be": 1.0735961441916648,
+    "P": 0.3248937104371907
+   },
+   "platt": [
+    0.08104269885979694,
+    0.1838816014604346
+   ]
+  },
+  {
+   "vintage": "DONCHIAN@2023-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2023-03-01 00:00:00+00:00",
+   "valid_until": "2024-03-01 00:00:00+00:00",
+   "refit_due": "2024-03-01 00:00:00+00:00",
+   "combo": "LR-SEL",
+   "params": {
+    "C": 0.003
+   },
+   "columns": 34,
+   "schema": "cced0fb85a481d14",
+   "n_train": 943,
+   "prior": 0.5471898197242842,
+   "p_be": 0.34544920272911916,
+   "vol_med": 0.2620038351705573,
+   "norm": {
+    "U": 1.0,
+    "D": 1.0760112872848557,
+    "DxP": 0.36800473886188234,
+    "DxF_be": 1.0722467090885057,
+    "P": 0.31634284029287263
+   },
+   "platt": [
+    0.9619302108288599,
+    -0.004249929019990627
+   ]
+  },
+  {
+   "vintage": "DONCHIAN@2024-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2024-03-01 00:00:00+00:00",
+   "valid_until": "2025-03-01 00:00:00+00:00",
+   "refit_due": "2025-03-01 00:00:00+00:00",
+   "combo": "HGB-SEL",
+   "params": {
+    "lr": 0.03,
+    "depth": 3,
+    "msl": 80,
+    "l2": 1.0,
+    "mf": 0.3
+   },
+   "columns": 42,
+   "schema": "0a3788493bc95d78",
+   "n_train": 1208,
+   "prior": 0.5422185430463576,
+   "p_be": 0.3524092425097942,
+   "vol_med": 0.2440521206250836,
+   "norm": {
+    "U": 1.0,
+    "D": 1.1136475247596727,
+    "DxP": 0.36105717128966247,
+    "DxF_be": 1.1136475247596727,
+    "P": 0.29800827370917665
+   },
+   "platt": [
+    0.5621127305420834,
+    0.09662532751729704
+   ]
+  },
+  {
+   "vintage": "DONCHIAN@2025-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2025-03-01 00:00:00+00:00",
+   "valid_until": "2026-03-01 00:00:00+00:00",
+   "refit_due": "2026-03-01 00:00:00+00:00",
+   "combo": "HGB-SEL",
+   "params": {
+    "lr": 0.03,
+    "depth": 3,
+    "msl": 80,
+    "l2": 1.0,
+    "mf": 0.3
+   },
+   "columns": 38,
+   "schema": "874b50491f6667c3",
+   "n_train": 1482,
+   "prior": 0.5364372469635628,
+   "p_be": 0.354619308828628,
+   "vol_med": 0.2404101159187133,
+   "norm": {
+    "U": 1.0,
+    "D": 1.1219818350839492,
+    "DxP": 0.34556072829137424,
+    "DxF_be": 1.1219818350839492,
+    "P": 0.28540382834368677
+   },
+   "platt": [
+    0.5806211022846153,
+    0.07934966094401752
+   ]
+  },
+  {
+   "vintage": "DONCHIAN@2026-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2026-03-01 00:00:00+00:00",
+   "valid_until": "2026-11-19 00:00:00+00:00",
+   "refit_due": "2027-03-01 00:00:00+00:00",
+   "combo": "LR-SEL",
+   "params": {
+    "C": 0.003
+   },
+   "columns": 12,
+   "schema": "c19e53722f64cdcf",
+   "n_train": 1692,
+   "prior": 0.5378250591016549,
+   "p_be": 0.36319671527042563,
+   "vol_med": 0.23201643599845717,
+   "norm": {
+    "U": 1.0,
+    "D": 1.1167403872864619,
+    "DxP": 0.32056105534155044,
+    "DxF_be": 1.1167403872864619,
+    "P": 0.2739871998526349
+   },
+   "platt": [
+    0.5173252822322655,
+    0.11177816801072715
+   ]
+  },
+  {
+   "vintage": "RSI@2019-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2019-03-01 00:00:00+00:00",
+   "valid_until": "2020-03-01 00:00:00+00:00",
+   "refit_due": "2020-03-01 00:00:00+00:00",
+   "combo": "RF-SEL",
+   "params": {
+    "max_features": "sqrt",
+    "mwfl": 0.01,
+    "max_depth": 6
+   },
+   "columns": 44,
+   "schema": "7f5153c9e894af41",
+   "n_train": 327,
+   "prior": 0.308868501529052,
+   "p_be": 0.26180527671791076,
+   "vol_med": 0.28271780356206977,
+   "norm": {
+    "U": 1.0,
+    "D": 1.0755468033503417,
+    "DxP": 0.10037963228119012,
+    "DxF_be": 0.7621881998759443,
+    "P": 0.09782011018575239
+   },
+   "platt": [
+    0.680688347846692,
+    -0.48142810989653984
+   ]
+  },
+  {
+   "vintage": "RSI@2020-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2020-03-01 00:00:00+00:00",
+   "valid_until": "2021-03-01 00:00:00+00:00",
+   "refit_due": "2021-03-01 00:00:00+00:00",
+   "combo": "RF-SEL",
+   "params": {
+    "max_features": 0.3,
+    "mwfl": 0.01,
+    "max_depth": null
+   },
+   "columns": 58,
+   "schema": "52d8fd7f0a54e6cd",
+   "n_train": 770,
+   "prior": 0.2974025974025974,
+   "p_be": 0.2747048157616237,
+   "vol_med": 0.24343086694613736,
+   "norm": {
+    "U": 1.0,
+    "D": 1.0498367610483317,
+    "DxP": 0.09767941020351323,
+    "DxF_be": 0.560044868828805,
+    "P": 0.09172567023764239
+   },
+   "platt": [
+    0.9141941451156942,
+    -0.2538249385982753
+   ]
+  },
+  {
+   "vintage": "RSI@2021-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2021-03-01 00:00:00+00:00",
+   "valid_until": "2022-03-01 00:00:00+00:00",
+   "refit_due": "2022-03-01 00:00:00+00:00",
+   "combo": "HGB-SEL",
+   "params": {
+    "lr": 0.03,
+    "depth": 3,
+    "msl": 80,
+    "l2": 1.0,
+    "mf": 0.3
+   },
+   "columns": 44,
+   "schema": "bd7b058597d821f0",
+   "n_train": 1438,
+   "prior": 0.31154381084840055,
+   "p_be": 0.21445614747262798,
+   "vol_med": 0.25219156309525875,
+   "norm": {
+    "U": 1.0,
+    "D": 1.0463608093720025,
+    "DxP": 0.16999488251389097,
+    "DxF_be": 0.8481922143733927,
+    "P": 0.16643649498422014
+   },
+   "platt": [
+    0.7596005910551108,
+    -0.10187399711774528
+   ]
+  },
+  {
+   "vintage": "RSI@2022-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2022-03-01 00:00:00+00:00",
+   "valid_until": "2023-03-01 00:00:00+00:00",
+   "refit_due": "2023-03-01 00:00:00+00:00",
+   "combo": "LR-SEL",
+   "params": {
+    "C": 0.1
+   },
+   "columns": 20,
+   "schema": "4f6ade989761a8af",
+   "n_train": 2136,
+   "prior": 0.299625468164794,
+   "p_be": 0.22058525565153067,
+   "vol_med": 0.279888377991968,
+   "norm": {
+    "U": 1.0,
+    "D": 1.0694981670100296,
+    "DxP": 0.14792583877326676,
+    "DxF_be": 0.977862483743196,
+    "P": 0.13493227747802103
+   },
+   "platt": [
+    0.6353655746310904,
+    -0.3193001650163683
+   ]
+  },
+  {
+   "vintage": "RSI@2023-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2023-03-01 00:00:00+00:00",
+   "valid_until": "2024-03-01 00:00:00+00:00",
+   "refit_due": "2024-03-01 00:00:00+00:00",
+   "combo": "LR-SEL",
+   "params": {
+    "C": 0.03
+   },
+   "columns": 19,
+   "schema": "adc09f0a4186856f",
+   "n_train": 2751,
+   "prior": 0.2929843693202472,
+   "p_be": 0.2297806855362154,
+   "vol_med": 0.2671223162570307,
+   "norm": {
+    "U": 1.0,
+    "D": 1.0836515591973233,
+    "DxP": 0.12310405898453816,
+    "DxF_be": 1.0460670547365085,
+    "P": 0.10846581019753342
+   },
+   "platt": [
+    0.6178745445139,
+    -0.3539204781205315
+   ]
+  },
+  {
+   "vintage": "RSI@2024-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2024-03-01 00:00:00+00:00",
+   "valid_until": "2025-03-01 00:00:00+00:00",
+   "refit_due": "2025-03-01 00:00:00+00:00",
+   "combo": "LR-SEL",
+   "params": {
+    "C": 0.003
+   },
+   "columns": 39,
+   "schema": "e4b8aa25bf2b6d85",
+   "n_train": 3482,
+   "prior": 0.29236071223434806,
+   "p_be": 0.23910241070130436,
+   "vol_med": 0.24488971814049115,
+   "norm": {
+    "U": 1.0,
+    "D": 1.1202015245653294,
+    "DxP": 0.11459339428800612,
+    "DxF_be": 0.937780744039013,
+    "P": 0.09657896951218545
+   },
+   "platt": [
+    0.817490925999555,
+    -0.1509711223130052
+   ]
+  },
+  {
+   "vintage": "RSI@2025-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2025-03-01 00:00:00+00:00",
+   "valid_until": "2026-03-01 00:00:00+00:00",
+   "refit_due": "2026-03-01 00:00:00+00:00",
+   "combo": "LR-SEL",
+   "params": {
+    "C": 0.003
+   },
+   "columns": 35,
+   "schema": "cfc13c4f4675fa08",
+   "n_train": 4156,
+   "prior": 0.29499518768046196,
+   "p_be": 0.23914048990163528,
+   "vol_med": 0.23950949534739713,
+   "norm": {
+    "U": 1.0,
+    "D": 1.118359992155347,
+    "DxP": 0.11785476272568861,
+    "DxF_be": 0.9713914838442818,
+    "P": 0.09880298937229659
+   },
+   "platt": [
+    0.7924633532521801,
+    -0.17231680985474376
+   ]
+  },
+  {
+   "vintage": "RSI@2026-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2026-03-01 00:00:00+00:00",
+   "valid_until": "2026-11-19 00:00:00+00:00",
+   "refit_due": "2027-03-01 00:00:00+00:00",
+   "combo": "LR-SEL",
+   "params": {
+    "C": 0.003
+   },
+   "columns": 26,
+   "schema": "28779c755638161c",
+   "n_train": 4783,
+   "prior": 0.29500313610704576,
+   "p_be": 0.23883757898407643,
+   "vol_med": 0.2312071649229257,
+   "norm": {
+    "U": 1.0,
+    "D": 1.1105257075166661,
+    "DxP": 0.11321425330432963,
+    "DxF_be": 1.039237837177317,
+    "P": 0.0972986668597565
+   },
+   "platt": [
+    0.7293595256456418,
+    -0.22572034415126027
+   ]
+  },
+  {
+   "vintage": "SUPERTREND@2020-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2020-03-01 00:00:00+00:00",
+   "valid_until": "2021-03-01 00:00:00+00:00",
+   "refit_due": "2021-03-01 00:00:00+00:00",
+   "combo": "RF-SEL",
+   "params": {
+    "max_features": "sqrt",
+    "mwfl": 0.01,
+    "max_depth": 6
+   },
+   "columns": 18,
+   "schema": "05d67c701cf933e2",
+   "n_train": 376,
+   "prior": 0.39095744680851063,
+   "p_be": 0.33682270845626916,
+   "vol_med": 0.24550229767631415,
+   "norm": {
+    "U": 1.0,
+    "D": 1.04951859663038,
+    "DxP": 0.11926162211921555,
+    "DxF_be": 0.7407360919494215,
+    "P": 0.10812634905376364
+   },
+   "platt": [
+    0.7074397835595615,
+    -0.26347089291523396
+   ]
+  },
+  {
+   "vintage": "SUPERTREND@2021-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2021-03-01 00:00:00+00:00",
+   "valid_until": "2022-03-01 00:00:00+00:00",
+   "refit_due": "2022-03-01 00:00:00+00:00",
+   "combo": "LR-SEL",
+   "params": {
+    "C": 0.01
+   },
+   "columns": 25,
+   "schema": "d4fe55f73b4db2c7",
+   "n_train": 749,
+   "prior": 0.3885180240320427,
+   "p_be": 0.3238541862510666,
+   "vol_med": 0.24691032715671113,
+   "norm": {
+    "U": 1.0,
+    "D": 1.050143837294416,
+    "DxP": 0.1399085080883061,
+    "DxF_be": 0.8283336099757757,
+    "P": 0.12150389586133253
+   },
+   "platt": [
+    0.9429366041373033,
+    0.011975078364048207
+   ]
+  },
+  {
+   "vintage": "SUPERTREND@2022-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2022-03-01 00:00:00+00:00",
+   "valid_until": "2023-03-01 00:00:00+00:00",
+   "refit_due": "2023-03-01 00:00:00+00:00",
+   "combo": "HGB-SEL",
+   "params": {
+    "lr": 0.03,
+    "depth": 3,
+    "msl": 80,
+    "l2": 1.0,
+    "mf": 0.3
+   },
+   "columns": 31,
+   "schema": "152420d3f6333794",
+   "n_train": 1212,
+   "prior": 0.38283828382838286,
+   "p_be": 0.35771129865176565,
+   "vol_med": 0.2790709992632793,
+   "norm": {
+    "U": 1.0,
+    "D": 1.0595440182502287,
+    "DxP": 0.09049460089767938,
+    "DxF_be": 0.6141061783367484,
+    "P": 0.08427836280197405
+   },
+   "platt": [
+    0.910035558503878,
+    0.0034858791754558333
+   ]
+  },
+  {
+   "vintage": "SUPERTREND@2023-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2023-03-01 00:00:00+00:00",
+   "valid_until": "2024-03-01 00:00:00+00:00",
+   "refit_due": "2024-03-01 00:00:00+00:00",
+   "combo": "LR-SEL",
+   "params": {
+    "C": 0.003
+   },
+   "columns": 15,
+   "schema": "1d7222db8b51821e",
+   "n_train": 1692,
+   "prior": 0.3835697399527187,
+   "p_be": 0.36122355730541594,
+   "vol_med": 0.2643169795887157,
+   "norm": {
+    "U": 1.0,
+    "D": 1.0625401619833414,
+    "DxP": 0.05286866772572608,
+    "DxF_be": 0.8900081997756872,
+    "P": 0.042090626744829746
+   },
+   "platt": [
+    0.699113747668307,
+    -0.1293353130136198
+   ]
+  },
+  {
+   "vintage": "SUPERTREND@2024-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2024-03-01 00:00:00+00:00",
+   "valid_until": "2025-03-01 00:00:00+00:00",
+   "refit_due": "2025-03-01 00:00:00+00:00",
+   "combo": "LR-SEL",
+   "params": {
+    "C": 0.003
+   },
+   "columns": 1,
+   "schema": "378c4ca8e50819ca",
+   "n_train": 2193,
+   "prior": 0.38622891016871863,
+   "p_be": 0.35952421474506735,
+   "vol_med": 0.24350987448415717,
+   "norm": {
+    "U": 1.0,
+    "D": 1.1021296216362675,
+    "DxP": 0.04828905936050433,
+    "DxF_be": 1.1021296216362675,
+    "P": 0.043684939432784925
+   },
+   "platt": [
+    0.17769654275438945,
+    -0.38108682043147385
+   ]
+  },
+  {
+   "vintage": "SUPERTREND@2025-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2025-03-01 00:00:00+00:00",
+   "valid_until": "2026-03-01 00:00:00+00:00",
+   "refit_due": "2026-03-01 00:00:00+00:00",
+   "combo": "LR-SEL",
+   "params": {
+    "C": 0.003
+   },
+   "columns": 28,
+   "schema": "05aa47553c0cabd7",
+   "n_train": 2663,
+   "prior": 0.3942921517085993,
+   "p_be": 0.3668447691171697,
+   "vol_med": 0.24190906389705172,
+   "norm": {
+    "U": 1.0,
+    "D": 1.1132925393264734,
+    "DxP": 0.06085374573170445,
+    "DxF_be": 0.8224237176678878,
+    "P": 0.054730859337375974
+   },
+   "platt": [
+    0.6805768737348592,
+    -0.12977187880328042
+   ]
+  },
+  {
+   "vintage": "SUPERTREND@2026-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2026-03-01 00:00:00+00:00",
+   "valid_until": "2026-11-19 00:00:00+00:00",
+   "refit_due": "2027-03-01 00:00:00+00:00",
+   "combo": "LR-SEL",
+   "params": {
+    "C": 0.003
+   },
+   "columns": 50,
+   "schema": "85a340b3cdf20dca",
+   "n_train": 3198,
+   "prior": 0.3964978111319575,
+   "p_be": 0.36741172979434217,
+   "vol_med": 0.23803266772153303,
+   "norm": {
+    "U": 1.0,
+    "D": 1.1152249005700012,
+    "DxP": 0.07437361016079992,
+    "DxF_be": 0.8348214961054501,
+    "P": 0.05999331780415065
+   },
+   "platt": [
+    0.7236191494687709,
+    -0.10900212100634588
+   ]
+  },
+  {
+   "vintage": "TIS@2021-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2021-03-01 00:00:00+00:00",
+   "valid_until": "2022-03-01 00:00:00+00:00",
+   "refit_due": "2022-03-01 00:00:00+00:00",
+   "combo": "RF-SEL",
+   "params": {
+    "max_features": "sqrt",
+    "mwfl": 0.01,
+    "max_depth": 6
+   },
+   "columns": 36,
+   "schema": "816f4ce6337b8a6f",
+   "n_train": 341,
+   "prior": 0.36363636363636365,
+   "p_be": 0.21250483450671326,
+   "vol_med": 0.26837286717897213,
+   "norm": {
+    "U": 1.0,
+    "D": 1.0688821185153907,
+    "DxP": 0.2666019574056534,
+    "DxF_be": 0.882692996864945,
+    "P": 0.24934510429465
+   },
+   "platt": [
+    0.9911451828099707,
+    -0.1848804147292856
+   ]
+  },
+  {
+   "vintage": "TIS@2022-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2022-03-01 00:00:00+00:00",
+   "valid_until": "2023-03-01 00:00:00+00:00",
+   "refit_due": "2023-03-01 00:00:00+00:00",
+   "combo": "HGB-SEL",
+   "params": {
+    "lr": 0.03,
+    "depth": 3,
+    "msl": 80,
+    "l2": 1.0,
+    "mf": 0.3
+   },
+   "columns": 31,
+   "schema": "562dbdc2066be066",
+   "n_train": 531,
+   "prior": 0.352165725047081,
+   "p_be": 0.19869186666533248,
+   "vol_med": 0.2916935992701868,
+   "norm": {
+    "U": 1.0,
+    "D": 1.076209298597173,
+    "DxP": 0.26582315007795293,
+    "DxF_be": 1.0262339502653932,
+    "P": 0.24647103246421653
+   },
+   "platt": [
+    0.7376987021591594,
+    -0.11952776803298762
+   ]
+  },
+  {
+   "vintage": "TIS@2023-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2023-03-01 00:00:00+00:00",
+   "valid_until": "2024-03-01 00:00:00+00:00",
+   "refit_due": "2024-03-01 00:00:00+00:00",
+   "combo": "HGB-SEL",
+   "params": {
+    "lr": 0.03,
+    "depth": 3,
+    "msl": 80,
+    "l2": 1.0,
+    "mf": 0.3
+   },
+   "columns": 38,
+   "schema": "92c9e0f06f070830",
+   "n_train": 710,
+   "prior": 0.3492957746478873,
+   "p_be": 0.2147150738040081,
+   "vol_med": 0.2785850162425868,
+   "norm": {
+    "U": 1.0,
+    "D": 1.0808218747522107,
+    "DxP": 0.2506447131369529,
+    "DxF_be": 0.9933739330887673,
+    "P": 0.21935792030864035
+   },
+   "platt": [
+    0.7543687507745351,
+    -0.05581782292647159
+   ]
+  },
+  {
+   "vintage": "TIS@2024-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2024-03-01 00:00:00+00:00",
+   "valid_until": "2025-03-01 00:00:00+00:00",
+   "refit_due": "2025-03-01 00:00:00+00:00",
+   "combo": "RF-SEL",
+   "params": {
+    "max_features": 0.3,
+    "mwfl": 0.01,
+    "max_depth": null
+   },
+   "columns": 47,
+   "schema": "b5742f7b533261d6",
+   "n_train": 923,
+   "prior": 0.3553629469122427,
+   "p_be": 0.22132295147096656,
+   "vol_med": 0.2519175942978126,
+   "norm": {
+    "U": 1.0,
+    "D": 1.138166902120067,
+    "DxP": 0.2604164410848172,
+    "DxF_be": 1.057364003808245,
+    "P": 0.21769728742208558
+   },
+   "platt": [
+    0.5725183947370711,
+    -0.28829600018806584
+   ]
+  },
+  {
+   "vintage": "TIS@2025-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2025-03-01 00:00:00+00:00",
+   "valid_until": "2026-03-01 00:00:00+00:00",
+   "refit_due": "2026-03-01 00:00:00+00:00",
+   "combo": "RF-SEL",
+   "params": {
+    "max_features": 0.3,
+    "mwfl": 0.01,
+    "max_depth": null
+   },
+   "columns": 58,
+   "schema": "de400f724c757d01",
+   "n_train": 1146,
+   "prior": 0.35165794066317624,
+   "p_be": 0.2078921170191014,
+   "vol_med": 0.24360898761484778,
+   "norm": {
+    "U": 1.0,
+    "D": 1.1267923596258922,
+    "DxP": 0.29266339898114974,
+    "DxF_be": 1.0525513043268757,
+    "P": 0.23475360074812657
+   },
+   "platt": [
+    0.8132473410916377,
+    -0.21683631002161072
+   ]
+  },
+  {
+   "vintage": "TIS@2026-03-01",
+   "recipe": "meta_selection_v1",
+   "valid_from": "2026-03-01 00:00:00+00:00",
+   "valid_until": "2026-11-19 00:00:00+00:00",
+   "refit_due": "2027-03-01 00:00:00+00:00",
+   "combo": "RF-SEL",
+   "params": {
+    "max_features": 0.3,
+    "mwfl": 0.01,
+    "max_depth": null
+   },
+   "columns": 56,
+   "schema": "bc779cc33daf5601",
+   "n_train": 1334,
+   "prior": 0.3403298350824588,
+   "p_be": 0.21439543252539867,
+   "vol_med": 0.23590681906842828,
+   "norm": {
+    "U": 1.0,
+    "D": 1.1207893292490534,
+    "DxP": 0.2670777368658672,
+    "DxF_be": 0.9853495190184639,
+    "P": 0.20926856365716712
+   },
+   "platt": [
+    0.7921988187076958,
+    -0.2769006914305259
+   ]
+  }
+ ],
+ "set_id": "meta_selection_v1/directional",
+ "recipe": "meta_selection_v1",
+ "variant": "directional",
+ "feature_set": "binance_panel_v1",
+ "recipe_parameters": {
+  "variant": "directional",
+  "data_end": "2026-11-19",
+  "interval": "4h",
+  "bars_per_day": 6,
+  "warmup_days": 30.0,
+  "fee_bps": 5.0,
+  "slippage_ticks": 0,
+  "wf_start": "2019-03-01",
+  "wf_years": 1,
+  "ffd_grid": [
+   0.0,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   1.0
+  ],
+  "ffd_thresh": 0.0001,
+  "seed": 0,
+  "cover_all_events": false,
+  "size_cap": 10.0,
+  "recipe_id": "meta_selection_v1",
+  "feature_set": "binance_panel_v1",
+  "strategy_params": {},
+  "track_record": "closed_panel",
+  "train_assets": [
+   "BTC",
+   "ETH",
+   "BNB",
+   "SOL",
+   "XRP",
+   "ADA",
+   "AVAX",
+   "BCH",
+   "DOGE",
+   "DOT",
+   "LINK",
+   "LTC",
+   "UNI",
+   "AAVE",
+   "ATOM",
+   "ETC",
+   "FIL",
+   "NEAR",
+   "TRX",
+   "XLM"
+  ],
+  "metalabeling_config": {
+   "min_train": 200,
+   "min_coverage": 0.7,
+   "inner_splits": 4,
+   "embargo_frac": 0.01,
+   "cover_all_events": false,
+   "cluster_max_dist": 0.3,
+   "n_placebo": 5,
+   "n_perm": 3,
+   "seed": 0,
+   "train_assets": [
+    "BTC",
+    "ETH",
+    "BNB",
+    "SOL",
+    "XRP",
+    "ADA",
+    "AVAX",
+    "BCH",
+    "DOGE",
+    "DOT",
+    "LINK",
+    "LTC",
+    "UNI",
+    "AAVE",
+    "ATOM",
+    "ETC",
+    "FIL",
+    "NEAR",
+    "TRX",
+    "XLM"
+   ],
+   "model_names": [
+    "LR",
+    "RF",
+    "HGB"
+   ],
+   "pca_models": [
+    "LR"
+   ],
+   "vol_clip": [
+    0.25,
+    4.0
+   ],
+   "vol_column": "v_rvol_30d",
+   "label_column": "y",
+   "return_column": "trade_return",
+   "decision_column": "decision_time",
+   "exit_column": "exit_time",
+   "asset_column": "asset"
+  }
+ },
+ "models": {
+  "RSI": {
+   "strategy": "rsi_cross_above",
+   "signal_bar": "4h",
+   "signal_venue": "binance",
+   "signal_quote": "USDT",
+   "feature_set": "binance_panel_v1",
+   "strategy_params": {
+    "fee_bps": 5.0,
+    "slippage_ticks": 0
+   },
+   "candidates": 142,
+   "candidates_schema": "444ea6966a9a7981"
+  },
+  "DONCHIAN": {
+   "strategy": "donchian_breakout_continuation",
+   "signal_bar": "4h",
+   "signal_venue": "binance",
+   "signal_quote": "USDT",
+   "feature_set": "binance_panel_v1",
+   "strategy_params": {
+    "fee_bps": 5.0,
+    "slippage_ticks": 0
+   },
+   "candidates": 153,
+   "candidates_schema": "d5f9de3cf460e4d2"
+  },
+  "TIS": {
+   "strategy": "tis_btc_momentum_confluence",
+   "signal_bar": "4h",
+   "signal_venue": "binance",
+   "signal_quote": "USDT",
+   "feature_set": "binance_panel_v1",
+   "strategy_params": {
+    "fee_bps": 5.0,
+    "slippage_ticks": 0
+   },
+   "candidates": 146,
+   "candidates_schema": "ede57f1ffac5d4ce"
+  },
+  "SUPERTREND": {
+   "strategy": "supertrend_regime_confluence",
+   "signal_bar": "4h",
+   "signal_venue": "binance",
+   "signal_quote": "USDT",
+   "feature_set": "binance_panel_v1",
+   "strategy_params": {
+    "fee_bps": 5.0,
+    "slippage_ticks": 0
+   },
+   "candidates": 152,
+   "candidates_schema": "659bf9d175fc10aa"
+  }
+ },
+ "training": {
+  "universe": "SEEN (20 Binance spot assets)",
+  "train_assets": [
+   "BTC",
+   "ETH",
+   "BNB",
+   "SOL",
+   "XRP",
+   "ADA",
+   "AVAX",
+   "BCH",
+   "DOGE",
+   "DOT",
+   "LINK",
+   "LTC",
+   "UNI",
+   "AAVE",
+   "ATOM",
+   "ETC",
+   "FIL",
+   "NEAR",
+   "TRX",
+   "XLM"
+  ],
+  "label": "y = 1[net trade return > 0] on Binance fills (next 4h open), 5 bps per fill, no slippage",
+  "eligibility": "trades whose exit fill is before the vintage's cut-off (valid_from)",
+  "track_record": "closed_panel",
+  "data_end": "2026-11-19",
+  "data_fingerprint": "9b7dd87e9354eb49",
+  "pooled_ffd_order": 0.3,
+  "ffd_train_end": "2019-03-01",
+  "panel_assets": [
+   "BTC",
+   "ETH",
+   "BNB",
+   "SOL",
+   "XRP",
+   "ADA",
+   "AVAX",
+   "BCH",
+   "DOGE",
+   "DOT",
+   "LINK",
+   "LTC",
+   "UNI",
+   "AAVE",
+   "ATOM",
+   "ETC",
+   "FIL",
+   "NEAR",
+   "TRX",
+   "XLM",
+   "ALGO",
+   "VET",
+   "THETA",
+   "SAND",
+   "MANA",
+   "AXS",
+   "ICP",
+   "HBAR",
+   "CRV",
+   "GRT",
+   "ENJ",
+   "CHZ",
+   "ZEC",
+   "DASH",
+   "XTZ",
+   "COMP",
+   "SNX",
+   "IOTA",
+   "ZIL",
+   "QTUM"
+  ],
+  "closed_trades": 22389
+ },
+ "refit": {
+  "months": 12,
+  "anchor": "2019-03-01",
+  "rule": "a new vintage at every anniversary of the anchor, trained on trades exited before it"
+ },
+ "feature_columns": [
+  "v_rvol_1d",
+  "v_rvol_3d",
+  "v_rvol_7d",
+  "v_rvol_30d",
+  "v_rvol_90d",
+  "v_rvol_ratio_1d_30d",
+  "v_rvol_ratio_3d_30d",
+  "v_rvol_ratio_7d_90d",
+  "v_rvol_pct_1y",
+  "v_bb_width",
+  "v_atr_rel",
+  "v_range_rel",
+  "v_range_rel_6",
+  "v_parkinson_7d",
+  "v_gk_7d",
+  "v_vol_of_vol_30d",
+  "t_ret_1d",
+  "t_ret_1d_z",
+  "t_ret_3d",
+  "t_ret_3d_z",
+  "t_ret_7d",
+  "t_ret_7d_z",
+  "t_ret_14d",
+  "t_ret_14d_z",
+  "t_ret_30d",
+  "t_ret_30d_z",
+  "t_ret_60d",
+  "t_ret_60d_z",
+  "t_ret_90d",
+  "t_ret_90d_z",
+  "t_ema20_dist_atr",
+  "t_ema50_dist_atr",
+  "t_ema100_dist_atr",
+  "t_ema200_dist_atr",
+  "t_sma200d_dist",
+  "t_sma50d_dist",
+  "t_dd_30d",
+  "t_up_30d",
+  "t_dd_90d",
+  "t_up_90d",
+  "t_dd_180d",
+  "t_up_180d",
+  "t_eff_10",
+  "t_eff_20",
+  "t_eff_40",
+  "t_rsi7",
+  "t_rsi14",
+  "t_rsi28",
+  "t_pos_range_30d",
+  "t_pos_range_90d",
+  "t_bars_since_high_90d",
+  "t_skew_30d",
+  "t_kurt_30d",
+  "t_acf1_30d",
+  "t_green_share_7d",
+  "f_taker_imb_1",
+  "f_taker_imb_6",
+  "f_taker_imb_18",
+  "f_taker_imb_42",
+  "f_qvol_rel_7d",
+  "f_qvol_rel_30d",
+  "f_qvol_rel_90d",
+  "f_ntrades_rel_30d",
+  "f_vol_z_20",
+  "f_amihud_7d",
+  "f_corr_ret_vol_20",
+  "f_qvol_trend_7d_30d",
+  "cal_hour_sin",
+  "cal_hour_cos",
+  "cal_dow_sin",
+  "cal_dow_cos",
+  "cal_weekend",
+  "x_rs_7d",
+  "x_rs_30d",
+  "x_rs_90d",
+  "x_corr_mkt_30d",
+  "x_beta_30d",
+  "x_rank_ret_30d",
+  "xr_rvol_30d",
+  "xr_rvol_7d",
+  "xr_atr_rel",
+  "xr_bb_width",
+  "xr_rvol_ratio_1d_30d",
+  "xr_rvol_ratio_7d_90d",
+  "xr_range_rel",
+  "xr_ret_1d_z",
+  "xr_ret_7d_z",
+  "xr_ret_30d_z",
+  "xr_ret_90d_z",
+  "xr_rsi14",
+  "xr_ema50_dist_atr",
+  "xr_up_90d",
+  "xr_dd_90d",
+  "xr_dd_30d",
+  "xr_eff_20",
+  "xr_qvol_rel_30d",
+  "xr_qvol_rel_7d",
+  "xr_taker_imb_6",
+  "xr_taker_imb_18",
+  "m_n_assets",
+  "m_ret_1d",
+  "m_ret_1d_z",
+  "m_ret_7d",
+  "m_ret_7d_z",
+  "m_ret_30d",
+  "m_ret_30d_z",
+  "m_ret_90d",
+  "m_ret_90d_z",
+  "m_ret_365d",
+  "m_ret_365d_z",
+  "m_rvol_7d",
+  "m_rvol_30d",
+  "m_rvol_ratio_7d_90d",
+  "m_rvol_pct_1y",
+  "m_dd_180d",
+  "m_breadth_sma50d",
+  "m_breadth_sma200d",
+  "m_dispersion_7d",
+  "m_dispersion_30d",
+  "m_alt_vs_btc_30d",
+  "b_ret_7d_z",
+  "b_ret_30d_z",
+  "b_rvol_ratio_1d_30d",
+  "b_dd_90d",
+  "m_avg_corr_30d",
+  "ffd_log_close",
+  "ffd_log_close_z",
+  "ffd_log_open",
+  "ffd_log_open_z",
+  "ffd_log_volume",
+  "ffd_log_volume_z",
+  "raw_open",
+  "raw_close",
+  "raw_volume",
+  "raw_quote_volume",
+  "raw_n_trades"
+ ],
+ "feature_columns_schema": "d706d2c866807a5f",
+ "code": {
+  "quant_forge": "0.2.0",
+  "git_commit": "91f3821f3d677e22e72f283319bff642ba84a9c7",
+  "git_dirty": true
+ },
+ "track_record_closed_vs_point_in_time": {
+  "closed trades": 22389,
+  "rows with a different track record": 235,
+  "columns that differ": [
+   "s_open_positions",
+   "s_signals_24h"
+  ],
+  "first differing decision": "2018-01-16 04:00:00+00:00",
+  "differing training rows of the last vintage": 86
+ },
+ "research_cache": {
+  "root": "/home/octa/.cache/quantforge/meta_econ_qf/c1a23d4ab140",
+  "windows": 28,
+  "windows in cache": 28,
+  "same training sizes, META and predicted rows": true,
+  "max |p - p_cache|": 1.3322676295501878e-15
+ }
+}

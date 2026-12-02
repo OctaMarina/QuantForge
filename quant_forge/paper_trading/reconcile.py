@@ -1,8 +1,8 @@
 """Tables from the engine journal and tolerance-based comparison with research outputs.
 
 * :func:`engine_tables` - one row per traded event (decision, probability, requested sizes, strategy-side fills,
-  exit), one row per (event, portfolio) (allocation, fills, costs, trade PnL) and one row per (day, portfolio)
-  (equity, cash, positions, drawdown) from the journal records;
+  exit), one row per (event, portfolio) (allocation, reason code, fills, costs, trade PnL), one row per
+  (day, portfolio) (equity, cash, positions, drawdown) and every fill, from the journal records;
 * :func:`compare` - column-by-column comparison with an explicit tolerance per check (``exact`` / ``abs`` / ``rel``),
   returning a summary (count, mismatches, max difference, first mismatching key) and the mismatching rows;
 * :func:`first_divergence` - the earliest mismatch over several comparisons (by a time column).
@@ -24,6 +24,9 @@ def _ts(x):
 
 
 def engine_tables(records: Sequence[dict]) -> dict:
+    """Tables of a journal: ``events`` (one row per traded-asset opportunity), ``positions`` (one row per event and
+    portfolio: request, allocation, reason, fills, costs, PnL), ``daily`` (one row per day and portfolio),
+    ``fills`` (every fill, partial ones included) and ``warnings``."""
     J = pd.DataFrame(records)
     by = {k: g for k, g in J.groupby("type")} if len(J) else {}
 
@@ -33,6 +36,8 @@ def engine_tables(records: Sequence[dict]) -> dict:
     ev = pd.DataFrame([{"event_id": r["event_id"], "sleeve": r["sleeve"], "asset": r["asset"], "side": r["side"],
                         "signal_bar_start": _ts(r["signal_bar_start"]), "decision_time": _ts(r["decision_time"]),
                         "model_vintage": r["model_vintage"], "p": r["p"], "p_be": r["p_be"], "vol": r["vol"],
+                        "block": r.get("block") or None, "late": bool(r.get("late", False)),
+                        "inputs_sha": r.get("inputs_sha"),
                         **{f"req_{k}": v for k, v in r["requested"].items()}} for r in recs("decision_entry")])
     sv_in = {r["event_id"]: r for r in recs("strategy_entry_fill")}
     sv_out = {r["event_id"]: r for r in recs("strategy_exit_fill")}
@@ -44,34 +49,79 @@ def engine_tables(records: Sequence[dict]) -> dict:
         ev["exit_reason"] = [dx[e]["reason"] if e in dx else None for e in ev["event_id"]]
         ev["strategy_exit_time"] = [_ts(sv_out[e]["time"]) if e in sv_out else pd.NaT for e in ev["event_id"]]
         ev["strategy_exit_price"] = [sv_out[e]["exit_price"] if e in sv_out else np.nan for e in ev["event_id"]]
+        ev["strategy_gross_return"] = [sv_out[e].get("gross_return", np.nan) if e in sv_out else np.nan for e in ev["event_id"]]
+        ev["strategy_net_return"] = [sv_out[e].get("net_return", np.nan) if e in sv_out else np.nan for e in ev["event_id"]]
     orders = {r["order_id"]: r for r in recs("order")}
-    fills = {r["order_id"]: r for r in recs("fill")}
+    all_fills = recs("fill")
+    fills_by: dict = {}
+    for f in all_fills:
+        fills_by.setdefault(f["order_id"], []).append(f)
+
+    def agg(oid, action):
+        """One row per order: quantities and costs summed over partial fills, first time, value-weighted price."""
+        fs = fills_by.get(oid) if isinstance(oid, str) else None
+        if not fs:
+            return None
+        if len(fs) == 1:
+            return fs[0]
+        out = dict(fs[-1])
+        out["time"] = fs[0]["time"]
+        for k in ("qty", "notional", "value", "fee", "book", "slippage", "qty_net", "units"):
+            if any(k in f for f in fs):
+                out[k] = float(sum(f.get(k, 0.0) or 0.0 for f in fs))
+        base = "notional" if action == "entry" else "value"
+        q = sum(f.get("qty", 0.0) or 0.0 for f in fs)
+        out["price"] = (sum(f.get(base, 0.0) or 0.0 for f in fs) / q) if q else np.nan
+        out["n_fills"] = len(fs)
+        return out
+
     rows = []
     for a in recs("allocation"):
         for e in a["entries"]:
             rows.append({"event_id": e["event_id"], "policy": a["policy"], "allocation_time": _ts(a["clock"]),
                          "requested": e["requested"], "allocated": float(e["allocated"]), "scale": a["scale"],
+                         "reason": e.get("reason"), "binding": a.get("binding"), "unit": a.get("unit"),
+                         "value": a.get("value"),
                          "committed_before": a["committed_before"], "room": a["room"],
                          "group_requested_total": a["requested_total"], "entry_order": e["order_id"]})
     pos = pd.DataFrame(rows)
     exit_orders = {(o["portfolio"], o["event_id"]): oid for oid, o in orders.items() if o["action"] == "exit"}
+    closed_as = {}
+    for kind in ("order_cancelled", "order_expired", "order_rejected"):
+        for r in recs(kind):
+            closed_as[r["order_id"]] = (kind.split("_", 1)[1], r.get("reason"))
     if len(pos):
-        def fcol(oids, key):
-            return [fills[o][key] if isinstance(o, str) and o in fills else np.nan for o in oids]
-        pos["entry_time"] = [_ts(fills[o]["time"]) if isinstance(o, str) and o in fills else pd.NaT for o in pos["entry_order"]]
-        for k in ("price", "qty", "notional", "fee", "book", "fee_bps", "book_bps", "cash_after"):
-            pos[f"entry_{k}"] = fcol(pos["entry_order"], k)
+        ent = [agg(o, "entry") for o in pos["entry_order"]]
+        pos["entry_time"] = [_ts(f["time"]) if f else pd.NaT for f in ent]
+        for k in ("price", "qty", "notional", "fee", "book", "fee_bps", "book_bps", "cash_after", "slippage"):
+            pos[f"entry_{k}"] = [f.get(k, np.nan) if f else np.nan for f in ent]
+        pos["entry_fills"] = [f.get("n_fills", 1) if f else 0 for f in ent]
+        pos["entry_order_end"] = [closed_as.get(o, (None, None))[0] if isinstance(o, str) else None for o in pos["entry_order"]]
         pos["exit_order"] = [exit_orders.get((p, e)) for p, e in zip(pos["policy"], pos["event_id"])]
-        pos["exit_time"] = [_ts(fills[o]["time"]) if isinstance(o, str) and o in fills else pd.NaT for o in pos["exit_order"]]
-        for k in ("price", "qty", "value", "fee", "book", "fee_bps", "book_bps", "cash_after", "trade_pnl", "net_return"):
-            pos[f"exit_{k}"] = fcol(pos["exit_order"], k)
+        ext = [agg(o, "exit") for o in pos["exit_order"]]
+        pos["exit_time"] = [_ts(f["time"]) if f else pd.NaT for f in ext]
+        for k in ("price", "qty", "value", "fee", "book", "fee_bps", "book_bps", "cash_after", "trade_pnl",
+                  "net_return", "slippage"):
+            pos[f"exit_{k}"] = [f.get(k, np.nan) if f else np.nan for f in ext]
+        pos["exit_source"] = [f.get("source") if f else None for f in ext]
     snaps = pd.DataFrame(recs("snapshot"))
     if len(snaps):
         snaps["day"] = pd.to_datetime(snaps["day"], utc=True)
-        snaps = snaps[["policy", "day", "equity", "cash", "positions_value", "daily_pnl", "open_positions",
-                       "committed_units", "drawdown", "drawdown_on_budget", "fees", "book_costs"]]
-    return {"events": ev, "positions": pos, "daily": snaps,
-            "warnings": J[J["type"].isin(["gap", "conflicting_bar_ignored", "order_cancelled", "cash_negative"])] if len(J) else J}
+        keep = ["policy", "day", "equity", "cash", "positions_value", "daily_pnl", "open_positions",
+                "committed_units", "drawdown", "drawdown_on_budget", "drawdown_pct", "fees", "book_costs", "slippage",
+                "gross", "exposure", "reserved", "turnover", "realized", "daily_return"]
+        snaps = snaps[[c for c in keep if c in snaps.columns]]
+    fills = pd.DataFrame(all_fills)
+    if len(fills):
+        fills["time"] = pd.to_datetime(fills["time"], utc=True)
+    warn = ["gap", "conflicting_bar_ignored", "out_of_order_bar_ignored", "order_cancelled", "order_expired",
+            "order_rejected", "cash_negative", "missing_streams", "accounting_failure", "stale_quote_ignored",
+            "signal_bar_missing", "engine_halt", "order_remainder_dropped",
+            # live operation: data the exchange did not return, observations refused, clocks, recovery
+            "feed_gap", "gap_refused", "feed_error", "out_of_order_quote_ignored", "clock_offset",
+            "checkpoint_fallback", "stale_marks"]
+    return {"events": ev, "positions": pos, "daily": snaps, "fills": fills,
+            "warnings": J[J["type"].isin(warn)] if len(J) else J}
 
 
 @dataclass(frozen=True)

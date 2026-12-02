@@ -1,15 +1,17 @@
-"""Build the deployable artifacts of the OKX paper-trading engine from the research pipeline.
+"""Build / verify the model set of family A (``lr_frequency_v1/okx_transfer``) from the research pipeline.
 
-    python build_paper_trading_artifacts.py            # writes paper_trading/okx_eur/{historical_reproduction.json, models/}
+    python build_paper_trading_artifacts.py      # verifies paper_trading/okx_eur/models/okx_frozen_models.joblib
 
-1. Frozen models: the Donchian and RSI Binance models of every walk-forward window of the meta-label transfer study are
-   refitted with quant_forge.metalabeling.fit_window(keep_models=True) on the study's training table and cutoffs; their
-   test predictions must equal the study's walk-forward cache (else nothing is written).
-2. historical_reproduction.json: the study's configuration (sleeves, 7 assets, per-asset trading starts = matched
-   windows, inception = first calendar day, budget 14 x EUR 10,000, OKX fee 10 bps + hour-matched EUR book cost,
-   next-candle-open fills, walk-forward model policy, the 39-asset OKX USDT feature panel).
+The Donchian and RSI Binance models of every walk-forward window of the meta-label transfer study are refitted with
+quant_forge.metalabeling.fit_window(keep_models=True) on the study's training table and cut-offs; their test
+predictions must equal the study's walk-forward cache (else nothing is written).  If the persisted file already
+reproduces the study it is kept (its sha256 is pinned in the configurations); otherwise a new file is written with the
+schema-2 manifest metadata and must be re-pinned (``python paper_trading/configs/build_configs.py``).
 
-paper_trading_replay_validation.ipynb re-derives both from the research pipeline and asserts they match.
+The frozen version-1 configuration ``paper_trading/okx_eur/historical_reproduction.json`` was written by the first
+version of this script and is not rewritten any more: the named configurations of ``paper_trading/configs`` derive from
+it.  A refit at a later cut-off (next: 2027-01-01) needs the study's tables rebuilt on newer Binance data first
+(meta_transfer.py with a later DATA_END) - a new model file, hence a new experiment version.
 """
 from __future__ import annotations
 
@@ -69,34 +71,15 @@ def persisted_matches(REF: dict, reg, tol: float = 1e-12) -> bool:
     return bool((persisted_predictions(REF, reg)["max |p_persisted - p_study|"] <= tol).all())
 
 
-def historical_config(REF: dict, model_sha: str = "") -> pt.EngineConfig:
-    U = REF["UNIV"]
-    sleeves = []
-    for k in R.MAIN:
-        c = M.CFG[k]
-        params = tuple(sorted(T.spot_kwargs(c.strategy).items()))
-        sleeves.append(pt.SleeveConfig(key=k, strategy=c.strategy, model=c.model, bar=c.okx_bar,
-                                       signal_quote=c.signal_quote, exec_quote=c.exec_quote, strategy_params=params))
-    starts = {k: {a: U[(U["config"] == k) & (U["asset"] == a)]["window_start"].iloc[0].isoformat()
-                  for a in REF["EVAL"]} for k in R.MAIN}
-    hourly = {a: {str(h): float(v) for (aa, h), v in sorted(REF["HOURLY"].items()) if aa == a} for a in REF["EVAL"]}
-    panel = list(REF["OKX_USDT"]["4H"])
-    assert panel == list(REF["OKX_USDT"]["1Dutc"]), "USDT panels differ between bar types"
-    cost = pt.CostConfig(fee_bps=M.OKX_FEE_SCENARIOS["primary"],
-                         fee_tier="OKX EEA regular, with X-Perps account (taker 0.10 %) - study primary scenario",
-                         book_cost="hourly_table", hourly_bps=hourly,
-                         instrument_bps={a: float(REF["INSTMED"][a]) for a in REF["EVAL"]}, cap_bps=M.COST_CAP_BPS)
-    return pt.EngineConfig(
-        name="historical_reproduction", sleeves=tuple(sleeves), assets=tuple(REF["EVAL"]), panel_assets=tuple(panel),
-        inception=REF["CAL"][0], trading_start=starts, capital_eur=M.NOTIONAL * REF["K1"] * len(R.MAIN),
-        unit_notional_eur=M.NOTIONAL, size_cap_units=M.SIZE_CAP, policies=("U", "D", "DxP"), cost=cost,
-        execution=pt.ExecutionConfig(fill_source="candle_open"), model_policy="walk_forward",
-        model_artifact=MODEL_FILE, model_artifact_sha256=model_sha, warmup_days=M.WARMUP_DAYS,
-        empty_bars=M.OKX_EMPTY_BARS, panel_from=M.PANEL_FROM, excluded_feature_columns=tuple(M.EXCLUDED_COLUMNS),
-        gap_policy="journal", data_end=M.DATA_END,
-        notes=("binance_okx_meta_label_transfer.ipynb, configurations DONCHIAN and RSI, shared budget (section 15)",
-               "trading starts = the transfer study's matched windows (entries filled at or after them are traded)",
-               "stress scenario: same decisions with fee_bps = 35"))
+V2_MANIFEST = {
+    "set_id": "lr_frequency_v1/okx_transfer", "recipe": "lr_frequency_v1", "variant": "okx_transfer",
+    "feature_set": "okx_elapsed_v1",
+    "models": {"DONCHIAN": {"strategy": "donchian_breakout_continuation", "signal_bar": "4H", "signal_venue": "okx",
+                            "signal_quote": "USDT", "feature_set": "okx_elapsed_v1"},
+               "RSI": {"strategy": "rsi_cross_above", "signal_bar": "1Dutc", "signal_venue": "okx",
+                       "signal_quote": "EUR", "feature_set": "okx_elapsed_v1"}},
+    "refit": {"months": 3, "anchor": "2024-01-01"},
+}
 
 
 def main():
@@ -108,16 +91,15 @@ def main():
     if path.exists() and persisted_matches(REF, pt.ModelRegistry.load(path)):
         sha = pt.file_sha256(path)                       # keep the persisted file (same models)
         print("persisted models reproduce the study: kept", sha[:16])
+        print(persisted_predictions(REF, pt.ModelRegistry.load(path)).to_string())
     else:
         sha = reg.save(path, extra_manifest={
-            "source": "research/primary_strategie/build_paper_trading_artifacts.py",
+            **V2_MANIFEST, "source": "research/primary_strategie/build_paper_trading_artifacts.py",
             "study": "binance_okx_meta_label_transfer.ipynb", "protocol": "meta_transfer_config.py",
             "max_abs_diff_vs_study": cmp["max |p_refit - p_study|"].to_dict()})["sha256"]
-    man = {"sha256": sha}
-    cfg = historical_config(REF, man["sha256"])
-    path = cfg.save(ART_DIR / "historical_reproduction.json")
-    print("models ->", ART_DIR / MODEL_FILE, man["sha256"][:16])
-    print("config ->", path, cfg.fingerprint())
+        print("new model file written: re-pin its sha256 (python paper_trading/configs/build_configs.py)")
+    pinned = pt.historical_reproduction().models["transfer_lr"].sha256
+    print("models ->", path, sha[:16], "| pinned in the frozen configuration:", pinned[:16], "| equal:", sha == pinned)
 
 
 if __name__ == "__main__":
